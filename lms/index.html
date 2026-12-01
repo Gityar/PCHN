@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neonatal Nursing LMS</title>
+  
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+  
+  <style>
+    :root {
+      --bg: #f4f8f9;
+      --surface: #ffffff;
+      --surface-2: #eef5f6;
+      --ink: #13292e;
+      --muted: #526b72;
+      --line: #d4e3e7;
+      --brand: #0d7d76;
+      --brand-dark: #095c57;
+      --brand-soft: #e6f4f2;
+      --accent: #c86d2d;
+      --accent-soft: #fdf0e6;
+      --gold: #b8892d;
+      --gold-soft: #fbf6ea;
+      --ok: #1b7a43;
+      --ok-soft: #e7f6ed;
+      --warn: #9a5b13;
+      --warn-soft: #fef5e7;
+      --danger: #b42318;
+      --danger-soft: #feeceb;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(19, 41, 46, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    a { color: var(--brand-dark); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 11px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand), #159a91);
+      color: #fff; font-weight: 800; font-size: 0.95rem;
+      display: grid; place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+    }
+    .brand-badge.has-logo {
+      background: #fff;
+      padding: 2px;
+    }
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+    .brand-title { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .welcome-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .welcome-logo {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 4px;
+      box-shadow: 0 4px 12px rgba(19, 41, 46, 0.06);
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--line);
+    }
+    .pill.online { background: var(--ok-soft); color: var(--ok); border-color: #bce5cb; }
+    .pill.offline { background: var(--warn-soft); color: var(--warn); border-color: #f4d5a6; }
+
+    /* Navigation tabs */
+    .nav-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 0 18px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .nav-btn {
+      border: 0; background: transparent; cursor: pointer;
+      padding: 12px 14px; font-weight: 600; font-size: 0.9rem;
+      color: var(--muted); border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { color: var(--ink); }
+    .nav-btn.active { color: var(--brand-dark); border-bottom-color: var(--brand); }
+
+    /* Layout */
+    .container { max-width: 1200px; margin: 22px auto; padding: 0 18px 60px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .card-header h2, .card-header h3 { margin: 0; }
+    .small { font-size: 0.85rem; color: var(--muted); }
+    .muted { color: var(--muted); }
+
+    /* Grid & forms */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 12px; border-radius: 9px;
+      border: 1px solid var(--line); background: #fff;
+    }
+    .field textarea { min-height: 90px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: 2px solid rgba(13, 125, 118, 0.25); border-color: var(--brand);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--surface); font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn.primary:hover { background: var(--brand-dark); }
+    .btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn.soft { background: var(--brand-soft); border-color: #b7ded9; color: var(--brand-dark); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 7px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Course workspace */
+    .course-layout { display: grid; grid-template-columns: 290px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .course-layout { grid-template-columns: 1fr; } }
+    .outline-item {
+      display: block; width: 100%; text-align: left;
+      padding: 9px 11px; border-radius: 9px; border: 1px solid transparent;
+      background: transparent; cursor: pointer; font-size: 0.88rem; margin-bottom: 4px;
+    }
+    .outline-item:hover { background: var(--surface-2); }
+    .outline-item.active { background: var(--brand-soft); border-color: #b7ded9; color: var(--brand-dark); font-weight: 700; }
+
+    /* Lesson content styles */
+    .lesson-lead { font-size: 1.03rem; color: var(--ink); font-weight: 500; }
+    .lesson-h { margin: 20px 0 8px; font-size: 1.12rem; }
+    .lesson-callout {
+      padding: 13px 16px; border-radius: 10px; margin: 14px 0;
+      border-left: 4px solid var(--brand); background: var(--brand-soft);
+    }
+    .lesson-callout.warn { border-left-color: var(--accent); background: var(--warn-soft); }
+    .lesson-callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+    .lesson-callout h4 { margin: 0 0 6px; font-size: 0.95rem; }
+    .lesson-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 14px 0; }
+    .lesson-card {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 10px; padding: 12px; position: relative;
+    }
+    .lesson-card h4 { margin: 0 0 6px; font-size: 0.95rem; }
+    .card-num {
+      display: inline-block; background: var(--brand); color: #fff;
+      font-weight: 700; font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .calc-widget {
+      background: #f9fcfc; border: 1px solid #c5dce0; border-radius: 10px;
+      padding: 14px; margin: 14px 0;
+    }
+    .calc-widget input { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; width: 140px; }
+    .calc-feedback { margin-top: 8px; font-size: 0.88rem; font-weight: 600; }
+    .lesson-discuss {
+      margin-top: 18px; padding: 14px; background: var(--surface-2);
+      border-radius: 10px; border: 1px solid var(--line);
+    }
+    .lesson-discuss textarea { width: 100%; min-height: 85px; margin-top: 8px; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+    .note-status { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* Quiz & Exam blocks */
+    .q-box {
+      border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+      margin-bottom: 12px; background: #fcfefe;
+    }
+    .q-opt {
+      display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px;
+      border-radius: 8px; cursor: pointer; margin-top: 5px;
+    }
+    .q-opt:hover { background: var(--surface-2); }
+    .q-opt input { margin-top: 4px; }
+    .feedback-ok { background: var(--ok-soft); color: var(--ok); padding: 10px 12px; border-radius: 8px; margin-top: 8px; font-size: 0.88rem; }
+    .feedback-bad { background: var(--danger-soft); color: var(--danger); padding: 10px 12px; border-radius: 8px; margin-top: 8px; font-size: 0.88rem; }
+
+    /* Tables & badges */
+    table.data { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9rem; }
+    table.data th, table.data td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+    table.data th { background: var(--surface-2); font-weight: 700; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.bad { background: var(--danger-soft); color: var(--danger); }
+    .badge.info { background: var(--brand-soft); color: var(--brand-dark); }
+
+    /* OSCE rubric rows */
+    .osce-domain-row {
+      border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+      margin-bottom: 10px; background: #fcfefe;
+    }
+    .osce-scale-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px; margin-top: 8px; font-size: 0.82rem;
+    }
+    .osce-scale-cell {
+      background: var(--surface-2); padding: 8px; border-radius: 8px; border: 1px solid var(--line);
+    }
+
+    /* Toast & modal */
+    .toast-wrap { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2); font-size: 0.88rem; max-width: 360px;
+    }
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--brand-dark); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 29, 33, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border-radius: var(--radius); padding: 20px;
+      max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+
+    /* Attractive Certificate Design */
+    .cert-outer {
+      padding: 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #095c57 0%, #14968d 45%, #b8892d 100%);
+      box-shadow: 0 14px 36px rgba(13, 62, 59, 0.16);
+    }
+    .cert-sheet {
+      position: relative;
+      border: 2px solid var(--gold);
+      outline: 5px solid #ffffff;
+      outline-offset: -9px;
+      border-radius: 12px;
+      padding: 36px 32px 32px;
+      background:
+        radial-gradient(circle at top right, rgba(13, 125, 118, 0.07), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(184, 137, 45, 0.08), transparent 45%),
+        linear-gradient(180deg, #ffffff 0%, #f7fbfb 100%);
+      text-align: center;
+      overflow: hidden;
+    }
+    .cert-corner {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-color: var(--gold);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .cert-corner.tl { top: 14px; left: 14px; border-width: 3px 0 0 3px; }
+    .cert-corner.tr { top: 14px; right: 14px; border-width: 3px 3px 0 0; }
+    .cert-corner.bl { bottom: 14px; left: 14px; border-width: 0 0 3px 3px; }
+    .cert-corner.br { bottom: 14px; right: 14px; border-width: 0 3px 3px 0; }
+
+    .cert-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .cert-logo-img {
+      width: 86px;
+      height: 86px;
+      object-fit: contain;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 6px;
+      border: 2px solid rgba(184, 137, 45, 0.45);
+      box-shadow: 0 6px 18px rgba(19, 41, 46, 0.08);
+    }
+    .cert-kicker {
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .cert-heading {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.95rem;
+      font-weight: 700;
+      color: var(--brand-dark);
+      margin: 0 0 10px;
+      letter-spacing: 0.02em;
+    }
+    .cert-recipient {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 8px auto 12px;
+      padding: 4px 24px 8px;
+      display: inline-block;
+      border-bottom: 2px solid var(--gold);
+    }
+    .cert-program {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--brand-dark);
+      margin: 6px 0 14px;
+    }
+    .cert-score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(184, 137, 45, 0.45);
+      color: #6f4e12;
+      font-size: 0.92rem;
+      margin: 4px 0 22px;
+    }
+    .cert-footer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(150px, 1fr));
+      gap: 16px;
+      align-items: end;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px dashed #c8d9dc;
+      font-size: 0.85rem;
+    }
+    @media (max-width: 640px) {
+      .cert-footer-grid { grid-template-columns: 1fr; }
+    }
+    .cert-sig-line {
+      border-top: 1px solid var(--ink);
+      width: 78%;
+      margin: 22px auto 6px;
+    }
+    .cert-seal {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, #f6e3b4 0%, #d4a644 70%, #9f731c 100%);
+      color: #fff;
+      border: 3px double #fff;
+      box-shadow: 0 4px 12px rgba(159, 115, 28, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    @media print {
+      .topbar, .nav-bar, .no-print, .toast-wrap { display: none !important; }
+      body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: 0; padding: 0; }
+      .cert-outer { box-shadow: none; }
+    }
+  </style>
+  <script src="config.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-badge" id="brandBadge">NN</div>
+      <div>
+        <div class="brand-title">Neonatal Nursing LMS</div>
+        <div class="brand-sub" id="userBanner">Not signed in</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill online" id="netPill">Online</span>
+      <span class="pill" id="queuePill" style="display:none">Queued: 0</span>
+      <button class="btn btn-sm soft" id="syncNowBtn" style="display:none" onclick="flushOfflineQueue()">Sync Now</button>
+      <button class="btn btn-sm" id="authBtn" onclick="openAuthModal('login')">Sign In</button>
+      <button class="btn btn-sm" id="logoutBtn" style="display:none" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </header>
+
+  <nav class="nav-bar" id="navBar">
+    <button class="nav-btn active" data-tab="course" onclick="switchTab('course')">Course &amp; Quizzes</button>
+    <button class="nav-btn" data-tab="exams" onclick="switchTab('exams')">Midterm &amp; Final Exams</button>
+    <button class="nav-btn" data-tab="grades" onclick="switchTab('grades')">Grades &amp; Portfolio</button>
+    <button class="nav-btn" data-tab="certs" onclick="switchTab('certs')">Certificates</button>
+    <button class="nav-btn staff-only" data-tab="osce" style="display:none" onclick="switchTab('osce')">OSCE Grading (Gen / NRP)</button>
+    <button class="nav-btn admin-only" data-tab="content-admin" style="display:none" onclick="switchTab('content-admin')">Edit Course &amp; Exams</button>
+    <button class="nav-btn admin-only" data-tab="users-admin" style="display:none" onclick="switchTab('users-admin')">Users &amp; Passcodes</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: COURSE & QUIZZES -->
+    <section id="tab-course" class="tab-panel">
+      <div id="courseGuestNotice" class="card">
+        <div class="welcome-hero">
+          <img id="welcomeCourseLogo" class="welcome-logo" alt="Course Logo" style="display:none" />
+          <div>
+            <h2 style="margin:0 0 6px">Welcome to Neonatal Nursing LMS</h2>
+            <p class="muted" style="margin:0">Sign in with your learner, instructor, or administrator account to load lessons, module quizzes, midterm/final exams, portfolio uploads, and certificates.</p>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:16px">
+          <button class="btn primary" onclick="openAuthModal('login')">Sign In</button>
+          <button class="btn" onclick="openAuthModal('register')">Create Learner Account</button>
+        </div>
+      </div>
+
+      <div id="courseWorkspace" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 id="activeModuleTitle">Loading modules…</h2>
+              <div class="small" id="activeModuleDesc"></div>
+            </div>
+            <div class="btn-row">
+              <select id="moduleSelect" onchange="selectModule(this.value)" aria-label="Select module"></select>
+              <button class="btn btn-sm" onclick="refreshCourseContent(true)">Refresh Content</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-layout">
+          <aside class="card">
+            <h3 style="margin:0 0 10px">Lessons in Module</h3>
+            <div id="lessonOutline"></div>
+            <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+            <button class="btn soft" style="width:100%" onclick="jumpToModuleQuiz()">Module Quiz</button>
+          </aside>
+
+          <div>
+            <div class="card" id="lessonReaderCard">
+              <div class="card-header">
+                <h3 id="activeLessonTitle">Lesson</h3>
+                <div class="btn-row">
+                  <button class="btn btn-sm" id="prevLessonBtn" onclick="stepLesson(-1)">Previous</button>
+                  <button class="btn btn-sm" id="nextLessonBtn" onclick="stepLesson(1)">Next</button>
+                </div>
+              </div>
+              <div id="activeLessonBody"></div>
+            </div>
+
+            <div class="card" id="moduleQuizCard">
+              <div class="card-header">
+                <div>
+                  <h3>Module Practice Quiz</h3>
+                  <div class="small" id="moduleQuizMeta">Submit answers to record your module score.</div>
+                </div>
+                <span class="badge info" id="moduleQuizBestBadge">Not attempted</span>
+              </div>
+              <div id="moduleQuizContainer"></div>
+              <div class="btn-row" style="margin-top:12px">
+                <button class="btn primary" id="submitModuleQuizBtn" onclick="submitCurrentModuleQuiz()">Submit Module Quiz</button>
+              </div>
+              <div id="moduleQuizResult" style="margin-top:14px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MIDTERM & FINAL EXAMS -->
+    <section id="tab-exams" class="tab-panel" style="display:none">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Proctored Examinations</h2>
+            <div class="small">Midterm (30 MCQs, Modules 1–3) and Final Exam (40 MCQs, Modules 1–6 &amp; integration). Exam scores contribute 40% to the weighted grade.</div>
+          </div>
+          <div id="examSummaryBadges" class="btn-row"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="examTypeSelect">Select Examination</label>
+            <select id="examTypeSelect" onchange="resetExamSession()">
+              <option value="midterm">Midterm Examination (30 MCQs)</option>
+              <option value="final">Final Examination (40 MCQs)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="examPasscodeInput">Exam Passcode</label>
+            <div class="btn-row">
+              <input type="password" id="examPasscodeInput" placeholder="Enter passcode from instructor/admin" style="flex:1" />
+              <button class="btn primary" onclick="unlockExam()">Unlock Exam</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="examQuestionsCard" style="display:none">
+        <div class="card-header">
+          <h3 id="examActiveHeading">Exam Paper</h3>
+          <span class="badge info" id="examQuestionCountBadge">0 Questions</span>
+        </div>
+        <div id="examQuestionsList"></div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn accent" id="submitExamBtn" onclick="submitCurrentExam()">Submit Examination</button>
+        </div>
+        <div id="examResultBox" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GRADES & PORTFOLIO -->
+    <section id="tab-grades" class="tab-panel" style="display:none">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Weighted Grade Summary</h2>
+            <div class="small">Weights: Module Quizzes (30%) + Exams (40%) + Passing OSCE (30%).</div>
+          </div>
+          <button class="btn btn-sm" onclick="loadGradesAndPortfolio()">Refresh</button>
+        </div>
+        <div id="myGradeOverview" class="grid-3"></div>
+        <div id="myModuleGradesTable" style="margin-top:16px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Reflective Clinical Portfolio Upload</h3>
+            <div class="small">Allowed formats: PDF, DOC, DOCX, JPG, JPEG, PNG (max 10 MB). Stored securely in Google Drive.</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="portfolioModuleSelect">Module / Practicum Link</label>
+            <select id="portfolioModuleSelect"></select>
+          </div>
+          <div class="field">
+            <label for="portfolioFileInput">Select File</label>
+            <input type="file" id="portfolioFileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+          </div>
+        </div>
+        <button class="btn primary" id="uploadPortfolioBtn" onclick="handlePortfolioUpload()">Upload Portfolio File</button>
+        <div id="myPortfolioList" style="margin-top:16px"></div>
+      </div>
+
+      <div class="card staff-only" id="allGradesCard" style="display:none">
+        <div class="card-header">
+          <h3>All Learners Gradebook (Instructor / Admin)</h3>
+          <button class="btn btn-sm" onclick="exportGradesCsv()">Export CSV</button>
+        </div>
+        <div id="allGradesTable"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CERTIFICATES -->
+    <section id="tab-certs" class="tab-panel" style="display:none">
+      <div class="card no-print">
+        <div class="card-header">
+          <div>
+            <h2>OSCE &amp; Course Certificates</h2>
+            <div class="small">Issued automatically when a learner scores &ge; 80% on a General or NRP 10-domain OSCE.</div>
+          </div>
+          <button class="btn btn-sm" onclick="loadCertificates()">Refresh</button>
+        </div>
+        <div id="certsList"></div>
+      </div>
+
+      <div class="card" id="certPreviewCard" style="display:none">
+        <div class="card-header no-print">
+          <h3>Certificate Preview</h3>
+          <button class="btn primary btn-sm" onclick="window.print()">Print / Save PDF</button>
+        </div>
+        <div id="certPreviewSheet"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: OSCE GRADING (GENERAL & NRP) -->
+    <section id="tab-osce" class="tab-panel staff-only" style="display:none">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>10-Domain OSCE Assessment</h2>
+            <div class="small">Each domain is scored 0, 1, or 2 (Max = 20 points; Pass &ge; 80% / &ge; 16 points). Passing issues a certificate.</div>
+          </div>
+          <span class="badge info" id="osceLiveScoreBadge">Total: 0 / 20 (0%)</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="osceTypeSelect">OSCE Assessment Type</label>
+            <select id="osceTypeSelect" onchange="renderOsceRubricForm()">
+              <option value="general">General Clinical OSCE (10 Domains)</option>
+              <option value="nrp">NRP Resuscitation OSCE (10 Domains)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="osceLearnerEmail">Learner Email</label>
+            <input type="email" id="osceLearnerEmail" list="learnerEmailSuggestions" placeholder="learner@example.com" />
+            <datalist id="learnerEmailSuggestions"></datalist>
+          </div>
+          <div class="field">
+            <label for="osceNotes">Assessor Notes / Feedback</label>
+            <input type="text" id="osceNotes" placeholder="Key strengths or remediation notes" />
+          </div>
+        </div>
+
+        <div id="osceRubricBanner" class="lesson-callout info" style="margin-top:8px"></div>
+        <div id="osceDomainsContainer"></div>
+
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn primary" id="submitOsceBtn" onclick="submitOsceAssessment()">Submit OSCE &amp; Issue Certificate if Passed</button>
+        </div>
+        <div id="osceSubmitResult" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: ADMIN CONTENT & EXAM BANK EDITOR -->
+    <section id="tab-content-admin" class="tab-panel admin-only" style="display:none">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Admin Course &amp; Examination Content Manager</h2>
+            <div class="small">Create, edit, or remove Modules, Lessons (HTML supported), Module Quizzes, and Midterm/Final Exam questions.</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm soft" onclick="switchAdminEditorMode('course')" id="modeBtnCourse">Modules, Lessons &amp; Quizzes</button>
+            <button class="btn btn-sm" onclick="switchAdminEditorMode('exams')" id="modeBtnExams">Midterm &amp; Final Exam Bank</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-panel A: Modules, Lessons, Quizzes -->
+      <div id="adminCourseEditorPanel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Create or Edit Module</h3>
+            <input type="hidden" id="editModuleId" />
+            <div class="field">
+              <label for="modTitleInput">Module Title</label>
+              <input type="text" id="modTitleInput" placeholder="e.g., Module 7: Neonatal Pain & Palliative Care" />
+            </div>
+            <div class="field">
+              <label for="modDescInput">Description</label>
+              <input type="text" id="modDescInput" placeholder="Short module overview" />
+            </div>
+            <div class="field">
+              <label for="modSortInput">Sort Order</label>
+              <input type="number" id="modSortInput" value="7" />
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" onclick="saveModuleForm()">Save Module</button>
+              <button class="btn" onclick="resetModuleForm()">Clear</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Existing Modules</h3>
+            <div id="adminModulesList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Lessons in Selected Module</h3>
+            <select id="adminTargetModuleSelect" onchange="renderAdminModuleChildren()"></select>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <h4>Create or Edit Lesson</h4>
+              <input type="hidden" id="editLessonId" />
+              <div class="field">
+                <label for="lessonTitleInput">Lesson Title</label>
+                <input type="text" id="lessonTitleInput" placeholder="e.g., 1.6 Neonatal Pain Assessment" />
+              </div>
+              <div class="field">
+                <label for="lessonSortInput">Lesson Order</label>
+                <input type="number" id="lessonSortInput" value="0" />
+              </div>
+              <div class="field">
+                <label for="lessonHtmlInput">Lesson Content (HTML)</label>
+                <textarea id="lessonHtmlInput" style="min-height:150px" placeholder="<p class='lesson-lead'>...</p>"></textarea>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary" onclick="saveLessonForm()">Save Lesson</button>
+                <button class="btn" onclick="resetLessonForm()">Clear</button>
+              </div>
+            </div>
+
+            <div>
+              <h4>Lessons List</h4>
+              <div id="adminLessonsList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Module Quizzes (Selected Module)</h3>
+          <div class="grid-2">
+            <div>
+              <h4>Create or Edit Quiz Question</h4>
+              <input type="hidden" id="editQuizId" />
+              <div class="field">
+                <label for="quizQuestionInput">Question</label>
+                <textarea id="quizQuestionInput" placeholder="Enter multiple-choice question"></textarea>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Option A</label><input type="text" id="quizOptA" /></div>
+                <div class="field"><label>Option B</label><input type="text" id="quizOptB" /></div>
+                <div class="field"><label>Option C</label><input type="text" id="quizOptC" /></div>
+                <div class="field"><label>Option D</label><input type="text" id="quizOptD" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="quizCorrectSelect">Correct Option</label>
+                  <select id="quizCorrectSelect">
+                    <option value="0">Option A (index 0)</option>
+                    <option value="1">Option B (index 1)</option>
+                    <option value="2">Option C (index 2)</option>
+                    <option value="3">Option D (index 3)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="quizExplainInput">Explanation</label>
+                  <input type="text" id="quizExplainInput" placeholder="Why this answer is correct" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary" onclick="saveQuizForm()">Save Quiz Question</button>
+                <button class="btn" onclick="resetQuizForm()">Clear</button>
+              </div>
+            </div>
+
+            <div>
+              <h4>Module Quiz Bank</h4>
+              <div id="adminQuizzesList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-panel B: Midterm & Final Exam Bank Editor -->
+      <div id="adminExamBankPanel" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <h3>Midterm &amp; Final Exam Question Bank</h3>
+            <div class="btn-row">
+              <select id="adminExamTypeSelect" onchange="loadAdminExamBank()">
+                <option value="midterm">Midterm Exam Bank (30 MCQs)</option>
+                <option value="final">Final Exam Bank (40 MCQs)</option>
+              </select>
+              <button class="btn btn-sm" onclick="loadAdminExamBank()">Reload Bank</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <h4 id="examFormHeading">Add Exam Question</h4>
+              <input type="hidden" id="editExamQuestionId" />
+              <div class="field">
+                <label for="examQTagInput">Module / Topic Tag</label>
+                <input type="text" id="examQTagInput" placeholder="e.g., Module 2" />
+              </div>
+              <div class="field">
+                <label for="examQTextInput">Question</label>
+                <textarea id="examQTextInput" placeholder="Clinical vignette or question"></textarea>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Option A</label><input type="text" id="examOptA" /></div>
+                <div class="field"><label>Option B</label><input type="text" id="examOptB" /></div>
+                <div class="field"><label>Option C</label><input type="text" id="examOptC" /></div>
+                <div class="field"><label>Option D</label><input type="text" id="examOptD" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="examCorrectSelect">Correct Option</label>
+                  <select id="examCorrectSelect">
+                    <option value="0">Option A</option>
+                    <option value="1">Option B</option>
+                    <option value="2">Option C</option>
+                    <option value="3">Option D</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="examExplainInput">Explanation</label>
+                  <input type="text" id="examExplainInput" placeholder="Rationale" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary" onclick="saveExamQuestionForm()">Save Exam Question</button>
+                <button class="btn" onclick="resetExamQuestionForm()">Clear</button>
+              </div>
+            </div>
+
+            <div>
+              <h4>Questions in Selected Exam</h4>
+              <div id="adminExamQuestionsList" style="max-height:540px;overflow-y:auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: USERS & EXAM PASSCODES (ADMIN) -->
+    <section id="tab-users-admin" class="tab-panel admin-only" style="display:none">
+      <div class="card">
+        <h3>Exam Passcodes</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="adminMidtermPasscode">Midterm Exam Passcode</label>
+            <div class="btn-row">
+              <input type="text" id="adminMidtermPasscode" style="flex:1" />
+              <button class="btn primary btn-sm" onclick="saveAdminPasscode('midterm')">Update Midterm</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="adminFinalPasscode">Final Exam Passcode</label>
+            <div class="btn-row">
+              <input type="text" id="adminFinalPasscode" style="flex:1" />
+              <button class="btn primary btn-sm" onclick="saveAdminPasscode('final')">Update Final</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>User Accounts</h3>
+          <button class="btn btn-sm" onclick="loadUsersAdmin()">Refresh Users</button>
+        </div>
+        <div class="grid-3" style="margin-bottom:14px">
+          <div class="field"><label>Name</label><input type="text" id="newUserName" placeholder="Full name" /></div>
+          <div class="field"><label>Email</label><input type="email" id="newUserEmail" placeholder="user@example.com" /></div>
+          <div class="field"><label>Password (min 8 chars)</label><input type="password" id="newUserPass" /></div>
+          <div class="field">
+            <label>Role</label>
+            <select id="newUserRole">
+              <option value="learner">learner</option>
+              <option value="instructor">instructor</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="newUserStatus">
+              <option value="active">active</option>
+              <option value="pending">pending</option>
+              <option value="suspended">suspended</option>
+            </select>
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end">
+            <button class="btn primary" style="width:100%" onclick="adminCreateUserAccount()">Add User</button>
+          </div>
+        </div>
+        <div id="adminUsersTable"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card" style="max-width:440px">
+      <div class="card-header">
+        <h3 id="authModalTitle">Sign In</h3>
+        <button class="btn btn-sm" onclick="closeAuthModal()">Close</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:14px">
+        <button class="btn btn-sm soft" onclick="switchAuthMode('login')">Sign In</button>
+        <button class="btn btn-sm" onclick="switchAuthMode('register')">Register</button>
+        <button class="btn btn-sm" onclick="switchAuthMode('forgot')">Forgot Password</button>
+      </div>
+
+      <div id="authLoginForm">
+        <div class="field"><label>Email</label><input type="email" id="loginEmail" autocomplete="email" /></div>
+        <div class="field"><label>Password</label><input type="password" id="loginPassword" autocomplete="current-password" /></div>
+        <button class="btn primary" style="width:100%" onclick="submitLogin()">Sign In</button>
+      </div>
+
+      <div id="authRegisterForm" style="display:none">
+        <div class="field"><label>Full Name</label><input type="text" id="regName" /></div>
+        <div class="field"><label>Email</label><input type="email" id="regEmail" /></div>
+        <div class="field"><label>Password (min 8 chars)</label><input type="password" id="regPassword" /></div>
+        <div class="field">
+          <label>Role</label>
+          <select id="regRole">
+            <option value="learner">Learner</option>
+            <option value="instructor">Instructor (requires approval)</option>
+          </select>
+        </div>
+        <button class="btn primary" style="width:100%" onclick="submitRegister()">Create Account</button>
+      </div>
+
+      <div id="authForgotForm" style="display:none">
+        <div class="field"><label>Account Email</label><input type="email" id="forgotEmail" /></div>
+        <button class="btn primary" style="width:100%" onclick="submitForgot()">Send Reset Code</button>
+        <div id="resetCodeInfo" class="small" style="margin-top:8px"></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+        <div class="field"><label>6-Digit Reset Code</label><input type="text" id="resetCodeInput" /></div>
+        <div class="field"><label>New Password (min 8 chars)</label><input type="password" id="resetNewPass" /></div>
+        <button class="btn accent" style="width:100%" onclick="submitReset()">Reset Password</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    /* ============================================================
+       CONFIGURATION — READS FROM config.js (window.LMS_CONFIG)
+       ============================================================ */
+    const CFG = window.LMS_CONFIG || {};
+    const API_URL = CFG.API_URL || 'https://script.google.com/macros/s/REPLACE_WITH_YOUR_DEPLOYMENT_ID/exec';
+    const LOGO_URL = CFG.LOGO_URL || 'https://drive.google.com/thumbnail?id=1OMreBEo4wPtvWvTCjsKz6PtZfuH5hsJ9&sz=w1000';
+    const LOGO_FALLBACK_URL = CFG.LOGO_FALLBACK_URL || 'https://lh3.googleusercontent.com/d/1OMreBEo4wPtvWvTCjsKz6PtZfuH5hsJ9';
+    const OFFLINE_CFG = CFG.OFFLINE || {};
+    const CACHE_VER = OFFLINE_CFG.CACHE_VERSION || 'lms-v5';
+    const SW_FILE = OFFLINE_CFG.SERVICE_WORKER || 'sw.js';
+
+    const STORAGE_KEY = `nn_lms_state_${CACHE_VER}`;
+    const QUEUE_KEY = `nn_lms_queue_${CACHE_VER}`;
+    const CONTENT_CACHE_KEY = `nn_lms_content_${CACHE_VER}`;
+
+    if (CFG.COURSE_TITLE) {
+      document.title = CFG.COURSE_TITLE + ' LMS';
+      const titleEl = document.querySelector('.brand-title');
+      if (titleEl) titleEl.textContent = CFG.COURSE_TITLE + ' LMS';
+    }
+
+    function applyBrandLogos() {
+      const badge = document.getElementById('brandBadge');
+      if (badge && LOGO_URL) {
+        const img = document.createElement('img');
+        img.className = 'brand-logo-img';
+        img.alt = (CFG.COURSE_TITLE || 'Neonatal Nursing') + ' Logo';
+        img.src = LOGO_URL;
+        img.onerror = function () {
+          if (LOGO_FALLBACK_URL && this.src !== LOGO_FALLBACK_URL) {
+            this.src = LOGO_FALLBACK_URL;
+          } else {
+            badge.classList.remove('has-logo');
+            badge.textContent = 'NN';
+          }
+        };
+        badge.textContent = '';
+        badge.classList.add('has-logo');
+        badge.appendChild(img);
+      }
+
+      const welcomeLogo = document.getElementById('welcomeCourseLogo');
+      if (welcomeLogo && LOGO_URL) {
+        welcomeLogo.src = LOGO_URL;
+        welcomeLogo.style.display = 'block';
+        welcomeLogo.onerror = function () {
+          if (LOGO_FALLBACK_URL && this.src !== LOGO_FALLBACK_URL) {
+            this.src = LOGO_FALLBACK_URL;
+          } else {
+            this.style.display = 'none';
+          }
+        };
+      }
+    }
+
+    const GENERAL_OSCE_DOMAINS = [
+      'Assessment & history taking',
+      'Communication & rapport',
+      'Infection control & hand hygiene',
+      'Patient safety & identification',
+      'Clinical skill execution',
+      'Documentation',
+      'Teamwork & escalation',
+      'Professionalism & ethics',
+      'Family-centred education',
+      'Critical thinking & prioritisation'
+    ];
+
+    const NRP_OSCE_DOMAINS = [
+      { n: 1, name: 'Team readiness and briefing', scale: {
+          0: 'No briefing; roles not assigned; equipment and warmer not checked.',
+          1: 'Partial briefing or roles assigned, but no equipment/warmer check or started late.',
+          2: 'Clear pre-scenario briefing, roles assigned aloud, warmer and equipment checked first.' } },
+      { n: 2, name: 'Rapid initial assessment at birth', scale: {
+          0: 'Does not ask any of the three questions; acts without assessment.',
+          1: 'Asks one or two questions (term? tone? breathing/crying?) inconsistently.',
+          2: 'Asks all three questions and immediately initiates the correct algorithm branch.' } },
+      { n: 3, name: 'Initial steps (warm, dry, stimulate, position)', scale: {
+          0: 'Omits >= 2 initial steps or causes harm (e.g., vigorous suction, hyperextension).',
+          1: 'Performs 2–3 steps or performs them out of sequence.',
+          2: 'Performs all four in sequence (warm -> dry -> stimulate -> sniffing position) safely.' } },
+      { n: 4, name: 'Airway management and MR. SOPA troubleshooting', scale: {
+          0: 'Poor head positioning, no troubleshooting, or unnecessary deep suctioning.',
+          1: 'Correct positioning but incomplete MR.SOPA troubleshooting.',
+          2: 'Correct sniffing position; selective suction; systematic MR.SOPA when chest fails to rise.' } },
+      { n: 5, name: 'Positive pressure ventilation (PPV)', scale: {
+          0: 'PPV not started when indicated or wrong rate (<40 or >60/min) without chest rise.',
+          1: 'PPV started but rate/seal/chest rise partially correct or delayed past Golden Minute.',
+          2: 'PPV started within 60 s when indicated; rate 40–60/min; chest rise; blended O2.' } },
+      { n: 6, name: 'Pulse oximetry and oxygen titration', scale: {
+          0: 'Oximeter not applied; no SpO2 targets referenced; 100% O2 used indiscriminately.',
+          1: 'Oximeter applied but pre-ductal site or time targets loosely applied.',
+          2: 'Pre-ductal probe (right hand/wrist); time-based SpO2 targets; blended O2 titration.' } },
+      { n: 7, name: 'Chest compressions', scale: {
+          0: 'Compressions not started when HR < 60 after 30 s effective PPV or wrong ratio.',
+          1: 'Compressions delayed or ratio/depth/rate/coordination partially correct.',
+          2: 'Started within 30 s of HR < 60 with 100% O2; 3:1 ratio; 90/min + 30 breaths (120/min).' } },
+      { n: 8, name: 'Epinephrine / medication administration', scale: {
+          0: 'Wrong dose/route or omitted when indicated (HR < 60 after 60 s PPV + compressions).',
+          1: 'Correct drug/route but dose/timing incorrect or delayed without justification.',
+          2: 'Epinephrine 0.02 mg/kg IV (0.1 mg/mL), timely, flushed, q3–5 min if HR < 60, charted.' } },
+      { n: 9, name: 'Communication, documentation and escalation', scale: {
+          0: 'No closed-loop communication; no documentation; no escalation.',
+          1: 'Partial communication/documentation or delayed escalation.',
+          2: 'Clear closed-loop communication, time-stamped charting, timely escalation.' } },
+      { n: 10, name: 'Post-resuscitation care and debriefing', scale: {
+          0: 'No post-resuscitation plan or debriefing.',
+          1: 'Partial post-resuscitation care or unstructured debrief.',
+          2: 'Thermoregulation, glucose, NICU handoff, family update plus structured debrief.' } }
+    ];
+
+    const state = {
+      token: null,
+      user: null,
+      modules: [],
+      selectedModuleId: null,
+      selectedLessonId: null,
+      notes: {},
+      examQuestions: [],
+      examUnlockedType: null,
+      adminExamBank: []
+    };
+
+    /* ============================================================
+       UI HELPERS & API CLIENT
+       ============================================================ */
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function toast(msg, kind = '') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast ' + kind;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function loadSavedSession() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (raw.token && raw.user) {
+          state.token = raw.token;
+          state.user = raw.user;
+        }
+      } catch (e) {}
+    }
+
+    function saveSession(token, user) {
+      state.token = token;
+      state.user = user;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, user }));
+    }
+
+    function clearSession() {
+      state.token = null;
+      state.user = null;
+      state.modules = [];
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    function getQueue() {
+      try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; }
+    }
+
+    function setQueue(q) {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+      updateQueuePill();
+    }
+
+    function enqueueAction(action, payload) {
+      const q = getQueue();
+      const maxItems = OFFLINE_CFG.QUEUE_MAX_ITEMS || 200;
+      if (q.length >= maxItems) q.shift();
+      q.push({ clientId: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), action, body: payload });
+      setQueue(q);
+      toast('Saved offline — will sync automatically when online.', 'warn');
+    }
+
+    function updateQueuePill() {
+      const q = getQueue();
+      const pill = document.getElementById('queuePill');
+      const btn = document.getElementById('syncNowBtn');
+      if (q.length > 0) {
+        pill.style.display = 'inline-flex';
+        pill.textContent = 'Queued: ' + q.length;
+        if (state.token && navigator.onLine) btn.style.display = 'inline-flex';
+      } else {
+        pill.style.display = 'none';
+        btn.style.display = 'none';
+      }
+    }
+
+    function updateNetPill() {
+      const pill = document.getElementById('netPill');
+      const online = navigator.onLine;
+      pill.textContent = online ? 'Online' : 'Offline';
+      pill.className = 'pill ' + (online ? 'online' : 'offline');
+      updateQueuePill();
+      if (online && state.token && getQueue().length > 0) flushOfflineQueue();
+    }
+
+    async function api(action, payload = {}, opts = {}) {
+      const body = Object.assign({}, payload, { action });
+      if (state.token && !body.token) body.token = state.token;
+
+      if (!navigator.onLine && opts.queueIfOffline && state.token) {
+        enqueueAction(action, payload);
+        return { queued: true };
+      }
+
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        if (json.code === 401 && state.token) {
+          clearSession();
+          renderAuthShell();
+          toast('Session expired. Please sign in again.', 'error');
+        }
+        throw new Error(json.error || 'Request failed');
+      }
+      return json.data;
+    }
+
+    async function flushOfflineQueue() {
+      if (!navigator.onLine || !state.token) return;
+      const q = getQueue();
+      if (!q.length) return;
+      try {
+        const res = await api('syncBatch', { items: q });
+        const results = res.results || [];
+        const failed = [];
+        results.forEach((r, idx) => {
+          if (!r.ok) failed.push(q[idx]);
+        });
+        setQueue(failed);
+        if (failed.length === 0) {
+          toast('All queued offline items synced.', 'success');
+          await refreshCourseContent(true);
+        } else {
+          toast(failed.length + ' queued item(s) could not be synced.', 'error');
+        }
+      } catch (e) {
+        toast('Sync failed: ' + e.message, 'error');
+      }
+    }
+
+    /* ============================================================
+       AUTH & SHELL RENDERING
+       ============================================================ */
+    function openAuthModal(mode = 'login') {
+      switchAuthMode(mode);
+      document.getElementById('authModal').classList.add('open');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('open');
+    }
+
+    function switchAuthMode(mode) {
+      document.getElementById('authLoginForm').style.display = mode === 'login' ? 'block' : 'none';
+      document.getElementById('authRegisterForm').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('authForgotForm').style.display = mode === 'forgot' ? 'block' : 'none';
+      document.getElementById('authModalTitle').textContent =
+        mode === 'login' ? 'Sign In' : mode === 'register' ? 'Create Account' : 'Reset Password';
+    }
+
+    async function submitLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      try {
+        const data = await api('login', { email, password });
+        saveSession(data.token, data.user);
+        closeAuthModal();
+        renderAuthShell();
+        toast('Welcome back, ' + data.user.name, 'success');
+        await onSignedIn();
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function submitRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const role = document.getElementById('regRole').value;
+      try {
+        const data = await api('register', { name, email, password, role });
+        toast(data.message + ' (' + data.status + ')', 'success');
+        switchAuthMode('login');
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function submitForgot() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      try {
+        const data = await api('forgot', { email });
+        document.getElementById('resetCodeInfo').textContent =
+          data.code ? ('Reset code: ' + data.code + ' (expires in ' + data.expiresInMinutes + ' min)') : data.message;
+        toast(data.message, 'success');
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function submitReset() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      const code = document.getElementById('resetCodeInput').value.trim();
+      const password = document.getElementById('resetNewPass').value;
+      try {
+        const data = await api('reset', { email, code, password });
+        toast(data.message, 'success');
+        switchAuthMode('login');
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function handleLogout() {
+      try { await api('logout'); } catch (e) {}
+      clearSession();
+      renderAuthShell();
+      switchTab('course');
+      toast('Signed out.');
+    }
+
+    function renderAuthShell() {
+      const loggedIn = !!(state.token && state.user);
+      const role = state.user ? state.user.role : null;
+      const isStaff = role === 'admin' || role === 'instructor';
+      const isAdmin = role === 'admin';
+
+      document.getElementById('userBanner').textContent = loggedIn
+        ? (state.user.name + ' (' + state.user.role + ')')
+        : 'Not signed in';
+      document.getElementById('authBtn').style.display = loggedIn ? 'none' : 'inline-flex';
+      document.getElementById('logoutBtn').style.display = loggedIn ? 'inline-flex' : 'none';
+
+      document.querySelectorAll('.staff-only').forEach(el => {
+        el.style.display = (loggedIn && isStaff) ? '' : 'none';
+      });
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.style.display = (loggedIn && isAdmin) ? '' : 'none';
+      });
+
+      document.getElementById('courseGuestNotice').style.display = loggedIn ? 'none' : 'block';
+      document.getElementById('courseWorkspace').style.display = loggedIn ? 'block' : 'none';
+      updateQueuePill();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.style.display = (p.id === 'tab-' + tabName) ? 'block' : 'none';
+      });
+
+      if (!state.token) return;
+      if (tabName === 'exams') loadExamSummary();
+      if (tabName === 'grades') loadGradesAndPortfolio();
+      if (tabName === 'certs') loadCertificates();
+      if (tabName === 'osce') initOsceTab();
+      if (tabName === 'content-admin') initContentAdminTab();
+      if (tabName === 'users-admin') initUsersAdminTab();
+    }
+
+    async function onSignedIn() {
+      await flushOfflineQueue();
+      await refreshCourseContent(false);
+      await loadUserNotes();
+    }
+
+    /* ============================================================
+       COURSE, LESSONS, CALCULATORS, REFLECTIONS & QUIZZES
+       ============================================================ */
+    async function refreshCourseContent(forceNetwork) {
+      if (!state.token) return;
+      if (!forceNetwork && !navigator.onLine) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(CONTENT_CACHE_KEY) || 'null');
+          if (cached) { state.modules = cached; renderModuleSelector(); return; }
+        } catch (e) {}
+      }
+      try {
+        const data = await api('listContent');
+        state.modules = data.modules || [];
+        localStorage.setItem(CONTENT_CACHE_KEY, JSON.stringify(state.modules));
+        renderModuleSelector();
+        if (state.user && state.user.role === 'admin') {
+          renderAdminModulesList();
+          renderAdminModuleChildren();
+        }
+      } catch (e) {
+        const cached = JSON.parse(localStorage.getItem(CONTENT_CACHE_KEY) || 'null');
+        if (cached) {
+          state.modules = cached;
+          renderModuleSelector();
+          toast('Loaded cached course content.', 'warn');
+        } else {
+          toast('Could not load course content: ' + e.message, 'error');
+        }
+      }
+    }
+
+    function renderModuleSelector() {
+      const sel = document.getElementById('moduleSelect');
+      const pSel = document.getElementById('portfolioModuleSelect');
+      const aSel = document.getElementById('adminTargetModuleSelect');
+      if (!state.modules.length) {
+        sel.innerHTML = '<option value="">No modules available</option>';
+        return;
+      }
+      const optsHtml = state.modules.map((m, idx) =>
+        `<option value="${esc(m.ModuleID)}">Module ${esc(m.SortOrder ?? idx)}: ${esc(m.Title)}</option>`
+      ).join('');
+      sel.innerHTML = optsHtml;
+      if (pSel) pSel.innerHTML = optsHtml;
+      if (aSel) aSel.innerHTML = optsHtml;
+
+      const targetMod = state.modules.find(m => m.ModuleID === state.selectedModuleId) || state.modules[0];
+      selectModule(targetMod.ModuleID);
+    }
+
+    function selectModule(moduleId) {
+      const mod = state.modules.find(m => m.ModuleID === moduleId);
+      if (!mod) return;
+      state.selectedModuleId = mod.ModuleID;
+      document.getElementById('moduleSelect').value = mod.ModuleID;
+      document.getElementById('activeModuleTitle').textContent = mod.Title;
+      document.getElementById('activeModuleDesc').textContent = mod.Description || '';
+
+      const lessons = mod.Lessons || [];
+      const outline = document.getElementById('lessonOutline');
+      outline.innerHTML = lessons.map((l, idx) =>
+        `<button class="outline-item ${l.LessonID === state.selectedLessonId ? 'active' : ''}" data-lid="${esc(l.LessonID)}" onclick="selectLesson('${esc(l.LessonID)}')">${idx + 1}. ${esc(l.Title)}</button>`
+      ).join('') || '<div class="small">No lessons in this module yet.</div>';
+
+      const targetLesson = lessons.find(l => l.LessonID === state.selectedLessonId) || lessons[0];
+      if (targetLesson) selectLesson(targetLesson.LessonID);
+      else {
+        document.getElementById('activeLessonTitle').textContent = 'No Lesson Selected';
+        document.getElementById('activeLessonBody').innerHTML = '';
+      }
+      renderModuleQuiz(mod);
+    }
+
+    function selectLesson(lessonId) {
+      const mod = state.modules.find(m => m.ModuleID === state.selectedModuleId);
+      if (!mod) return;
+      const lessons = mod.Lessons || [];
+      const idx = lessons.findIndex(l => l.LessonID === lessonId);
+      if (idx < 0) return;
+      const lesson = lessons[idx];
+      state.selectedLessonId = lesson.LessonID;
+
+      document.querySelectorAll('#lessonOutline .outline-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lid === lesson.LessonID);
+      });
+      document.getElementById('activeLessonTitle').textContent = lesson.Title;
+      document.getElementById('activeLessonBody').innerHTML = lesson.ContentHTML || '';
+      document.getElementById('prevLessonBtn').disabled = idx === 0;
+      document.getElementById('nextLessonBtn').disabled = idx >= lessons.length - 1;
+
+      bindInteractiveWidgets();
+    }
+
+    function stepLesson(delta) {
+      const mod = state.modules.find(m => m.ModuleID === state.selectedModuleId);
+      if (!mod) return;
+      const lessons = mod.Lessons || [];
+      const idx = lessons.findIndex(l => l.LessonID === state.selectedLessonId);
+      const next = lessons[idx + delta];
+      if (next) selectLesson(next.LessonID);
+    }
+
+    function jumpToModuleQuiz() {
+      document.getElementById('moduleQuizCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function bindInteractiveWidgets() {
+      document.querySelectorAll('#activeLessonBody .calc-widget').forEach(box => {
+        const expected = Number(box.dataset.answer);
+        const tol = Number(box.dataset.calcTol || 0.01);
+        const explain = box.dataset.calcExplain || '';
+        const btn = box.querySelector('button');
+        const input = box.querySelector('input[type="number"]');
+        if (!btn || !input || btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+
+        let fb = box.querySelector('.calc-feedback');
+        if (!fb) {
+          fb = document.createElement('div');
+          fb.className = 'calc-feedback';
+          box.appendChild(fb);
+        }
+
+        btn.addEventListener('click', () => {
+          const val = Number(input.value);
+          if (input.value === '' || isNaN(val)) {
+            fb.className = 'calc-feedback warn';
+            fb.style.color = 'var(--warn)';
+            fb.textContent = 'Please enter a numeric answer first.';
+            return;
+          }
+          const ok = Math.abs(val - expected) <= tol;
+          fb.style.color = ok ? 'var(--ok)' : 'var(--danger)';
+          fb.textContent = ok
+            ? ('Correct (' + expected + '). ' + explain)
+            : ('Not quite — expected ' + expected + '. ' + explain);
+        });
+      });
+
+      document.querySelectorAll('#activeLessonBody textarea[data-note-key]').forEach(ta => {
+        const key = ta.dataset.noteKey;
+        if (state.notes[key] !== undefined) ta.value = state.notes[key];
+        const statusEl = document.querySelector(`[data-note-status="${CSS.escape(key)}"]`);
+        let timer = null;
+        ta.addEventListener('input', () => {
+          state.notes[key] = ta.value;
+          if (statusEl) statusEl.textContent = 'Saving…';
+          clearTimeout(timer);
+          timer = setTimeout(async () => {
+            try {
+              await api('saveUserData', { dataType: 'reflection', dataKey: key, dataValue: ta.value }, { queueIfOffline: true });
+              if (statusEl) statusEl.textContent = 'Saved';
+            } catch (e) {
+              if (statusEl) statusEl.textContent = 'Save failed';
+            }
+          }, 600);
+        });
+      });
+    }
+
+    async function loadUserNotes() {
+      try {
+        const res = await api('getUserData', { prefix: '' });
+        state.notes = res.data || {};
+        bindInteractiveWidgets();
+      } catch (e) {}
+    }
+
+    async function renderModuleQuiz(mod) {
+      const container = document.getElementById('moduleQuizContainer');
+      const resultBox = document.getElementById('moduleQuizResult');
+      const badge = document.getElementById('moduleQuizBestBadge');
+      resultBox.innerHTML = '';
+
+      const qs = mod.Quizzes || [];
+      if (!qs.length) {
+        container.innerHTML = '<div class="small">No quiz questions in this module yet.</div>';
+        document.getElementById('submitModuleQuizBtn').style.display = 'none';
+        badge.textContent = 'N/A';
+        return;
+      }
+      document.getElementById('submitModuleQuizBtn').style.display = 'inline-flex';
+      container.innerHTML = qs.map((q, i) => `
+        <div class="q-box" data-qid="${esc(q.QuizID)}">
+          <div><strong>Q${i + 1}.</strong> ${esc(q.Question)}</div>
+          ${['OptionA', 'OptionB', 'OptionC', 'OptionD'].map((optKey, oi) => `
+            <label class="q-opt">
+              <input type="radio" name="mq_${esc(q.QuizID)}" value="${oi}" />
+              <span>${esc(q[optKey])}</span>
+            </label>
+          `).join('')}
+        </div>
+      `).join('');
+
+      try {
+        const scoreRes = await api('getQuizGroupScore', { moduleId: mod.ModuleID });
+        if (scoreRes.attempt) {
+          badge.textContent = `Best: ${scoreRes.attempt.percentage}% (${scoreRes.attempt.score}/${scoreRes.attempt.total})`;
+          badge.className = 'badge ' + (scoreRes.attempt.percentage >= 80 ? 'ok' : 'info');
+        } else {
+          badge.textContent = 'Not attempted';
+          badge.className = 'badge info';
+        }
+      } catch (e) {}
+    }
+
+    async function submitCurrentModuleQuiz() {
+      const mod = state.modules.find(m => m.ModuleID === state.selectedModuleId);
+      if (!mod) return;
+      const qs = mod.Quizzes || [];
+      const answers = [];
+      for (const q of qs) {
+        const checked = document.querySelector(`input[name="mq_${CSS.escape(q.QuizID)}"]:checked`);
+        if (!checked) {
+          toast('Please answer every question in the module quiz before submitting.', 'error');
+          return;
+        }
+        answers.push({ quizId: q.QuizID, chosenIndex: Number(checked.value) });
+      }
+
+      try {
+        const data = await api('submitQuizGroup', { moduleId: mod.ModuleID, answers });
+        const badge = document.getElementById('moduleQuizBestBadge');
+        badge.textContent = `Score: ${data.percentage}% (${data.score}/${data.total})`;
+        badge.className = 'badge ' + (data.percentage >= 80 ? 'ok' : 'warn');
+
+        document.getElementById('moduleQuizResult').innerHTML = `
+          <div class="lesson-callout ${data.percentage >= 80 ? 'info' : 'warn'}">
+            <h4>Quiz Score: ${data.score} / ${data.total} (${data.percentage}%) — Attempt #${data.attemptCount}</h4>
+          </div>
+          ${(data.results || []).map((r, idx) => `
+            <div class="q-box">
+              <div><strong>Q${idx + 1}.</strong> ${esc(r.question)}</div>
+              <div class="${r.correct ? 'feedback-ok' : 'feedback-bad'}">
+                Your answer: ${esc(r.options[r.chosenIndex] ?? '—')}
+                ${!r.correct ? `<br>Correct answer: <strong>${esc(r.options[r.correctIndex] ?? '')}</strong>` : ''}
+                ${r.explanation ? `<div class="small" style="margin-top:4px">${esc(r.explanation)}</div>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        `;
+        toast(`Module quiz submitted: ${data.percentage}%`, 'success');
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    /* ============================================================
+       MIDTERM & FINAL EXAMS
+       ============================================================ */
+    async function loadExamSummary() {
+      try {
+        const data = await api('getMyExamSummary');
+        const ex = data.exams || {};
+        const mid = ex.midterm ? `<span class="badge ok">Midterm: ${ex.midterm.percentage}% (${ex.midterm.score}/${ex.midterm.total})</span>` : `<span class="badge info">Midterm: Not taken</span>`;
+        const fin = ex.final ? `<span class="badge ok">Final: ${ex.final.percentage}% (${ex.final.score}/${ex.final.total})</span>` : `<span class="badge info">Final: Not taken</span>`;
+        document.getElementById('examSummaryBadges').innerHTML = mid + fin;
+      } catch (e) {}
+    }
+
+    function resetExamSession() {
+      state.examQuestions = [];
+      state.examUnlockedType = null;
+      document.getElementById('examQuestionsCard').style.display = 'none';
+      document.getElementById('examResultBox').innerHTML = '';
+    }
+
+    async function unlockExam() {
+      const examType = document.getElementById('examTypeSelect').value;
+      const passcode = document.getElementById('examPasscodeInput').value.trim();
+      if (!passcode) {
+        toast('Please enter the exam passcode.', 'error');
+        return;
+      }
+      try {
+        const data = await api('verifyExamPasscode', { examType, passcode });
+        state.examQuestions = data.questions || [];
+        state.examUnlockedType = examType;
+        document.getElementById('examQuestionsCard').style.display = 'block';
+        document.getElementById('examActiveHeading').textContent =
+          examType === 'final' ? 'Final Examination' : 'Midterm Examination';
+        document.getElementById('examQuestionCountBadge').textContent =
+          state.examQuestions.length + ' Questions';
+        document.getElementById('examResultBox').innerHTML = '';
+
+        document.getElementById('examQuestionsList').innerHTML = state.examQuestions.map((q, idx) => `
+          <div class="q-box">
+            <div class="small" style="margin-bottom:4px"><span class="badge info">${esc(q.ModuleTag || '')}</span></div>
+            <div><strong>Q${idx + 1}.</strong> ${esc(q.Question)}</div>
+            ${['OptionA', 'OptionB', 'OptionC', 'OptionD'].map((k, oi) => `
+              <label class="q-opt">
+                <input type="radio" name="eq_${esc(q.QuestionID)}" value="${oi}" />
+                <span>${esc(q[k])}</span>
+              </label>
+            `).join('')}
+          </div>
+        `).join('');
+        toast('Exam unlocked (' + state.examQuestions.length + ' questions).', 'success');
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function submitCurrentExam() {
+      if (!state.examUnlockedType || !state.examQuestions.length) return;
+      const passcode = document.getElementById('examPasscodeInput').value.trim();
+      const answers = [];
+      for (const q of state.examQuestions) {
+        const checked = document.querySelector(`input[name="eq_${CSS.escape(q.QuestionID)}"]:checked`);
+        if (!checked) {
+          toast('Please answer all ' + state.examQuestions.length + ' exam questions before submitting.', 'error');
+          return;
+        }
+        answers.push({ questionId: q.QuestionID, chosenIndex: Number(checked.value) });
+      }
+
+      try {
+        const data = await api('submitExam', { examType: state.examUnlockedType, passcode, answers });
+        document.getElementById('examResultBox').innerHTML = `
+          <div class="lesson-callout info">
+            <h4>${esc(data.examType.toUpperCase())} Result: ${data.score} / ${data.total} (${data.percentage}%)</h4>
+            <div class="small">Attempt #${data.attemptCount} recorded to your gradebook.</div>
+          </div>
+          ${(data.results || []).map((r, i) => `
+            <div class="q-box">
+              <div><strong>Q${i + 1}.</strong> ${esc(r.question)}</div>
+              <div class="${r.correct ? 'feedback-ok' : 'feedback-bad'}">
+                Selected: ${esc(r.options[r.chosenIndex] ?? '—')}
+                ${!r.correct ? `<br>Correct: <strong>${esc(r.options[r.correctIndex] ?? '')}</strong>` : ''}
+                ${r.explanation ? `<div class="small" style="margin-top:4px">${esc(r.explanation)}</div>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        `;
+        await loadExamSummary();
+        toast(`Exam submitted: ${data.percentage}%`, 'success');
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    /* ============================================================
+       GRADES, PORTFOLIO & CERTIFICATES
+       ============================================================ */
+    let lastAllGrades = [];
+
+    async function loadGradesAndPortfolio() {
+      try {
+        const gRes = await api('computeLearnerGrade');
+        renderMyGrade(gRes.grade);
+      } catch (e) {
+        toast('Grade load failed: ' + e.message, 'error');
+      }
+
+      try {
+        const pRes = await api('listMyPortfolio');
+        renderMyPortfolios(pRes.submissions || []);
+      } catch (e) {}
+
+      if (state.user && (state.user.role === 'admin' || state.user.role === 'instructor')) {
+        document.getElementById('allGradesCard').style.display = 'block';
+        try {
+          const allRes = await api('listAllGrades');
+          lastAllGrades = allRes.grades || [];
+          renderAllGradesTable(lastAllGrades);
+        } catch (e) {}
+      }
+    }
+
+    function renderMyGrade(g) {
+      if (!g) return;
+      document.getElementById('myGradeOverview').innerHTML = `
+        <div class="lesson-card">
+          <div class="small">Module Quizzes (30% weight)</div>
+          <div style="font-size:1.5rem;font-weight:800">${g.quizAverage}%</div>
+          <div class="small">Weighted: ${g.quizWeighted}% (${g.modulesAttempted}/${g.modulesTotal} modules)</div>
+        </div>
+        <div class="lesson-card">
+          <div class="small">Midterm &amp; Final Exams (40% weight)</div>
+          <div style="font-size:1.5rem;font-weight:800">${g.examAverage}%</div>
+          <div class="small">Weighted: ${g.examWeighted}% · Mid: ${g.midterm ? g.midterm.percentage + '%' : '—'} · Fin: ${g.finalExam ? g.finalExam.percentage + '%' : '—'}</div>
+        </div>
+        <div class="lesson-card">
+          <div class="small">Passing OSCE (30% weight) + Overall</div>
+          <div style="font-size:1.5rem;font-weight:800;color:var(--brand-dark)">${g.finalPercentage}% Overall</div>
+          <div class="small">OSCE: ${g.osce ? g.osce.percentage + '% (weighted ' + g.osce.weighted + '%)' : 'Pending pass'}</div>
+        </div>
+      `;
+
+      document.getElementById('myModuleGradesTable').innerHTML = `
+        <table class="data">
+          <thead><tr><th>Module</th><th>Status</th><th>Score</th><th>Percentage</th><th>Attempts</th></tr></thead>
+          <tbody>
+            ${(g.modules || []).map(m => `
+              <tr>
+                <td>${esc(m.moduleTitle)}</td>
+                <td>${m.attempted ? '<span class="badge ok">Completed</span>' : '<span class="badge info">Pending</span>'}</td>
+                <td>${m.attempted ? `${m.score} / ${m.total}` : '—'}</td>
+                <td>${m.attempted ? `${m.percentage}%` : '—'}</td>
+                <td>${m.attemptCount || 0}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function handlePortfolioUpload() {
+      const moduleId = document.getElementById('portfolioModuleSelect').value;
+      const fileInput = document.getElementById('portfolioFileInput');
+      const file = fileInput.files && fileInput.files[0];
+      if (!moduleId || !file) {
+        toast('Please select a module and a file first.', 'error');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        toast('File exceeds the 10 MB limit.', 'error');
+        return;
+      }
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const btn = document.getElementById('uploadPortfolioBtn');
+      btn.disabled = true;
+      try {
+        await api('submitPortfolio', {
+          moduleId,
+          fileName: file.name,
+          fileType: file.type || 'application/octet-stream',
+          fileSizeBytes: file.size,
+          fileBase64: base64
+        });
+        fileInput.value = '';
+        toast('Portfolio uploaded to Google Drive.', 'success');
+        const pRes = await api('listMyPortfolio');
+        renderMyPortfolios(pRes.submissions || []);
+      } catch (e) {
+        toast(e.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderMyPortfolios(list) {
+      const el = document.getElementById('myPortfolioList');
+      if (!list.length) {
+        el.innerHTML = '<div class="small">No portfolio submissions uploaded yet.</div>';
+        return;
+      }
+      el.innerHTML = `
+        <table class="data">
+          <thead><tr><th>File</th><th>Module</th><th>Uploaded</th><th>Link</th></tr></thead>
+          <tbody>
+            ${list.map(p => `
+              <tr>
+                <td>${esc(p.FileName)}</td>
+                <td>${esc(p.ModuleTitle)}</td>
+                <td>${esc(new Date(p.UploadedAt).toLocaleString())}</td>
+                <td>${p.DriveURL ? `<a href="${esc(p.DriveURL)}" target="_blank" rel="noopener">Open File</a>` : '—'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAllGradesTable(grades) {
+      const el = document.getElementById('allGradesTable');
+      if (!grades.length) {
+        el.innerHTML = '<div class="small">No learner records found.</div>';
+        return;
+      }
+      el.innerHTML = `
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Learner</th><th>Email</th><th>Quiz Avg</th><th>Midterm</th><th>Final</th><th>OSCE</th><th>Final %</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${grades.map(g => `
+              <tr>
+                <td>${esc(g.learnerName)}</td>
+                <td>${esc(g.learnerEmail)}</td>
+                <td>${g.quizAverage}%</td>
+                <td>${g.midterm ? g.midterm.percentage + '%' : '—'}</td>
+                <td>${g.finalExam ? g.finalExam.percentage + '%' : '—'}</td>
+                <td>${g.osce ? g.osce.percentage + '%' : '—'}</td>
+                <td><strong>${g.finalPercentage}%</strong></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function exportGradesCsv() {
+      if (!lastAllGrades.length) { toast('No grade rows to export.', 'warn'); return; }
+      const headers = ['Learner Name', 'Email', 'Quiz Avg %', 'Midterm %', 'Final %', 'OSCE %', 'Overall Weighted %'];
+      const lines = [headers.join(',')].concat(lastAllGrades.map(g => [
+        `"${String(g.learnerName).replace(/"/g, '""')}"`,
+        `"${String(g.learnerEmail).replace(/"/g, '""')}"`,
+        g.quizAverage,
+        g.midterm ? g.midterm.percentage : '',
+        g.finalExam ? g.finalExam.percentage : '',
+        g.osce ? g.osce.percentage : '',
+        g.finalPercentage
+      ].join(',')));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'neonatal_lms_grades.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function loadCertificates() {
+      try {
+        const data = await api('listCertificates');
+        const certs = data.certificates || [];
+        const el = document.getElementById('certsList');
+        if (!certs.length) {
+          el.innerHTML = '<div class="small">No certificates issued yet.</div>';
+          return;
+        }
+        el.innerHTML = `
+          <table class="data">
+            <thead><tr><th>Learner</th><th>Type</th><th>OSCE Score</th><th>Code</th><th>Issued</th><th>Action</th></tr></thead>
+            <tbody>
+              ${certs.map((c) => `
+                <tr>
+                  <td>${esc(c.Name)} <div class="small">${esc(c.Email)}</div></td>
+                  <td><span class="badge info">${esc(String(c.CertType || 'general').toUpperCase())}</span></td>
+                  <td><strong>${esc(c.Percentage)}%</strong></td>
+                  <td><code>${esc(c.CertCode)}</code></td>
+                  <td>${esc(new Date(c.IssuedAt).toLocaleDateString())}</td>
+                  <td><button class="btn btn-sm soft" onclick='previewCertificate(${JSON.stringify(c)})'>View / Print</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (e) {
+        toast('Could not load certificates: ' + e.message, 'error');
+      }
+    }
+
+    function previewCertificate(cert) {
+      const card = document.getElementById('certPreviewCard');
+      const sheet = document.getElementById('certPreviewSheet');
+      const isNrp = String(cert.CertType || 'general').toLowerCase() === 'nrp';
+      const typeLabel = isNrp
+        ? 'Neonatal Resuscitation Program (NRP) Clinical Competency'
+        : 'Neonatal Nursing General Clinical OSCE Competency';
+      const courseTitle = CFG.COURSE_TITLE || 'Neonatal Nursing';
+      const passThreshold = CFG.PASS_THRESHOLD ?? 80;
+
+      card.style.display = 'block';
+      sheet.innerHTML = `
+        <div class="cert-outer">
+          <div class="cert-sheet">
+            <span class="cert-corner tl"></span>
+            <span class="cert-corner tr"></span>
+            <span class="cert-corner bl"></span>
+            <span class="cert-corner br"></span>
+
+            ${LOGO_URL ? `
+              <div class="cert-logo-wrap">
+                <img
+                  class="cert-logo-img"
+                  src="${esc(LOGO_URL)}"
+                  alt="${esc(courseTitle)} Certificate Logo"
+                  onerror="if('${esc(LOGO_FALLBACK_URL)}' && this.src !== '${esc(LOGO_FALLBACK_URL)}'){this.src='${esc(LOGO_FALLBACK_URL)}';}else{this.parentElement.style.display='none';}"
+                />
+              </div>
+            ` : ''}
+
+            <div class="cert-kicker">${esc(courseTitle)} Learning Management System</div>
+            <h2 class="cert-heading">Certificate of Clinical Competency</h2>
+            <p class="muted" style="margin:6px 0 4px">This is to certify that</p>
+            <div class="cert-recipient">${esc(cert.Name)}</div>
+            <p class="muted" style="margin:4px 0 8px">has successfully demonstrated clinical mastery and passed the 10-domain Objective Structured Clinical Examination (OSCE) in</p>
+            <div class="cert-program">${esc(typeLabel)}</div>
+
+            <div class="cert-score-pill">
+              <span>Achieved Score: <strong>${esc(cert.Percentage)}%</strong></span>
+              <span>&bull;</span>
+              <span>Pass Standard: ${esc(passThreshold)}%</span>
+            </div>
+
+            <div class="cert-footer-grid">
+              <div>
+                <div class="small" style="text-transform:uppercase;letter-spacing:.08em">Verification ID</div>
+                <div style="margin-top:4px"><code style="font-weight:700;font-size:0.9rem">${esc(cert.CertCode)}</code></div>
+                <div class="small" style="margin-top:4px">Issued: ${esc(new Date(cert.IssuedAt).toLocaleDateString())}</div>
+              </div>
+
+              <div>
+                <div class="cert-seal">
+                  <span>Verified</span>
+                  <span>OSCE</span>
+                  <span>Pass</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="cert-sig-line"></div>
+                <div><strong>${esc(cert.AssessorName || cert.AssessorEmail || 'Course Faculty')}</strong></div>
+                <div class="small">Clinical Assessor &bull; ${esc(courseTitle)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      card.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* ============================================================
+       OSCE GRADING TAB — GENERAL VS. NRP SELECTOR
+       ============================================================ */
+    async function initOsceTab() {
+      renderOsceRubricForm();
+      if (state.user && state.user.role === 'admin') {
+        try {
+          const uRes = await api('listUsers');
+          const dl = document.getElementById('learnerEmailSuggestions');
+          dl.innerHTML = (uRes.users || [])
+            .filter(u => u.Role === 'learner')
+            .map(u => `<option value="${esc(u.Email)}">${esc(u.Name)}</option>`)
+            .join('');
+        } catch (e) {}
+      }
+    }
+
+    function renderOsceRubricForm() {
+      const osceType = document.getElementById('osceTypeSelect').value;
+      const banner = document.getElementById('osceRubricBanner');
+      const container = document.getElementById('osceDomainsContainer');
+
+      if (osceType === 'nrp') {
+        banner.className = 'lesson-callout warn';
+        banner.innerHTML = '<h4>NRP (Neonatal Resuscitation Program) 10-Domain Rubric</h4><div>Score each domain 0, 1, or 2 according to the behavioral anchors below. Total out of 20; pass &ge; 80% (16/20).</div>';
+        container.innerHTML = NRP_OSCE_DOMAINS.map(d => `
+          <div class="osce-domain-row">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <strong>${d.n}. ${esc(d.name)}</strong>
+              <select class="osce-score-input" data-domain="${d.n}" onchange="updateOsceLiveScore()" style="width:160px;padding:6px 8px;border-radius:8px;border:1px solid var(--line)">
+                <option value="0">0 — Unsatisfactory</option>
+                <option value="1">1 — Developing</option>
+                <option value="2">2 — Competent</option>
+              </select>
+            </div>
+            <div class="osce-scale-grid">
+              <div class="osce-scale-cell"><strong>0:</strong> ${esc(d.scale[0])}</div>
+              <div class="osce-scale-cell"><strong>1:</strong> ${esc(d.scale[1])}</div>
+              <div class="osce-scale-cell"><strong>2:</strong> ${esc(d.scale[2])}</div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        banner.className = 'lesson-callout info';
+        banner.innerHTML = '<h4>General Clinical OSCE 10-Domain Rubric</h4><div>Score each domain 0 (not performed/unsafe), 1 (partially performed/inconsistent), or 2 (safe, thorough, timely). Total out of 20; pass &ge; 80% (16/20).</div>';
+        container.innerHTML = GENERAL_OSCE_DOMAINS.map((name, idx) => {
+          const n = idx + 1;
+          return `
+            <div class="osce-domain-row">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+                <strong>${n}. ${esc(name)}</strong>
+                <select class="osce-score-input" data-domain="${n}" onchange="updateOsceLiveScore()" style="width:170px;padding:6px 8px;border-radius:8px;border:1px solid var(--line)">
+                  <option value="0">0 — Not performed</option>
+                  <option value="1">1 — Partial / needs prompt</option>
+                  <option value="2">2 — Safe &amp; complete</option>
+                </select>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      updateOsceLiveScore();
+    }
+
+    function updateOsceLiveScore() {
+      let sum = 0;
+      document.querySelectorAll('.osce-score-input').forEach(sel => {
+        sum += Number(sel.value) || 0;
+      });
+      const pct = Math.round((sum / 20) * 1000) / 10;
+      const badge = document.getElementById('osceLiveScoreBadge');
+      badge.textContent = `Total: ${sum} / 20 (${pct}%) — ${pct >= 80 ? 'PASS' : 'BELOW 80%'}`;
+      badge.className = 'badge ' + (pct >= 80 ? 'ok' : 'warn');
+    }
+
+    async function submitOsceAssessment() {
+      const osceType = document.getElementById('osceTypeSelect').value;
+      const learnerEmail = document.getElementById('osceLearnerEmail').value.trim();
+      const notes = document.getElementById('osceNotes').value.trim();
+      if (!learnerEmail) {
+        toast('Please enter the learner email.', 'error');
+        return;
+      }
+
+      const payload = { learnerEmail, osceType, notes };
+      document.querySelectorAll('.osce-score-input').forEach(sel => {
+        payload['d' + sel.dataset.domain] = Number(sel.value);
+      });
+
+      const btn = document.getElementById('submitOsceBtn');
+      btn.disabled = true;
+      try {
+        const res = await api('submitOsce', payload);
+        const certMsg = res.certificate
+          ? `<div class="feedback-ok" style="margin-top:8px">Certificate issued! Code: <code>${esc(res.certificate.CertCode)}</code> (${esc(String(res.certificate.CertType || osceType).toUpperCase())})</div>`
+          : '';
+        document.getElementById('osceSubmitResult').innerHTML = `
+          <div class="lesson-callout ${res.pass ? 'info' : 'warn'}">
+            <h4>${esc(String(res.osceType || osceType).toUpperCase())} OSCE Recorded: ${res.total} / 20 (${res.percentage}%) — ${res.pass ? 'PASS' : 'FAIL'}</h4>
+            ${certMsg}
+          </div>
+        `;
+        toast(`OSCE recorded (${res.percentage}%).`, res.pass ? 'success' : 'warn');
+      } catch (e) {
+        toast(e.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* ============================================================
+       ADMIN CONTENT & EXAM BANK EDITOR
+       ============================================================ */
+    async function initContentAdminTab() {
+      if (!state.modules.length) await refreshCourseContent(true);
+      renderAdminModulesList();
+      renderAdminModuleChildren();
+      await loadAdminExamBank();
+    }
+
+    function switchAdminEditorMode(mode) {
+      const isCourse = mode === 'course';
+      document.getElementById('adminCourseEditorPanel').style.display = isCourse ? 'block' : 'none';
+      document.getElementById('adminExamBankPanel').style.display = isCourse ? 'none' : 'block';
+      document.getElementById('modeBtnCourse').className = 'btn btn-sm ' + (isCourse ? 'soft' : '');
+      document.getElementById('modeBtnExams').className = 'btn btn-sm ' + (!isCourse ? 'soft' : '');
+    }
+
+    function resetModuleForm() {
+      document.getElementById('editModuleId').value = '';
+      document.getElementById('modTitleInput').value = '';
+      document.getElementById('modDescInput').value = '';
+      document.getElementById('modSortInput').value = state.modules.length;
+    }
+
+    function editModuleInForm(moduleId) {
+      const m = state.modules.find(x => x.ModuleID === moduleId);
+      if (!m) return;
+      document.getElementById('editModuleId').value = m.ModuleID;
+      document.getElementById('modTitleInput').value = m.Title;
+      document.getElementById('modDescInput').value = m.Description || '';
+      document.getElementById('modSortInput').value = m.SortOrder ?? 0;
+    }
+
+    async function saveModuleForm() {
+      const moduleId = document.getElementById('editModuleId').value.trim();
+      const title = document.getElementById('modTitleInput').value.trim();
+      const description = document.getElementById('modDescInput').value.trim();
+      const sortOrder = Number(document.getElementById('modSortInput').value) || 0;
+      if (!title) { toast('Module title is required.', 'error'); return; }
+      try {
+        if (moduleId) {
+          await api('updateModule', { moduleId, title, description, sortOrder });
+          toast('Module updated.', 'success');
+        } else {
+          await api('createModule', { title, description, sortOrder });
+          toast('Module created.', 'success');
+        }
+        resetModuleForm();
+        await refreshCourseContent(true);
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function removeModule(moduleId) {
+      if (!confirm('Delete this module and all its lessons and quizzes?')) return;
+      try {
+        await api('deleteModule', { moduleId });
+        toast('Module deleted.', 'success');
+        await refreshCourseContent(true);
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    function renderAdminModulesList() {
+      const el = document.getElementById('adminModulesList');
+      if (!state.modules.length) { el.innerHTML = '<div class="small">No modules.</div>'; return; }
+      el.innerHTML = state.modules.map(m => `
+        <div class="q-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <strong>#${esc(m.SortOrder)} — ${esc(m.Title)}</strong>
+            <div class="small">${(m.Lessons || []).length} lessons · ${(m.Quizzes || []).length} quiz Qs</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm soft" onclick="selectAdminModule('${esc(m.ModuleID)}')">Select</button>
+            <button class="btn btn-sm" onclick="editModuleInForm('${esc(m.ModuleID)}')">Edit</button>
+            <button class="btn btn-sm danger" onclick="removeModule('${esc(m.ModuleID)}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectAdminModule(moduleId) {
+      document.getElementById('adminTargetModuleSelect').value = moduleId;
+      renderAdminModuleChildren();
+    }
+
+    function resetLessonForm() {
+      document.getElementById('editLessonId').value = '';
+      document.getElementById('lessonTitleInput').value = '';
+      document.getElementById('lessonSortInput').value = '0';
+      document.getElementById('lessonHtmlInput').value = '';
+    }
+
+    function editLessonInForm(lessonId) {
+      const modId = document.getElementById('adminTargetModuleSelect').value;
+      const mod = state.modules.find(m => m.ModuleID === modId);
+      const l = (mod && mod.Lessons || []).find(x => x.LessonID === lessonId);
+      if (!l) return;
+      document.getElementById('editLessonId').value = l.LessonID;
+      document.getElementById('lessonTitleInput').value = l.Title;
+      document.getElementById('lessonSortInput').value = l.SortOrder ?? 0;
+      document.getElementById('lessonHtmlInput').value = l.ContentHTML || '';
+    }
+
+    async function saveLessonForm() {
+      const moduleId = document.getElementById('adminTargetModuleSelect').value;
+      const lessonId = document.getElementById('editLessonId').value.trim();
+      const title = document.getElementById('lessonTitleInput').value.trim();
+      const sortOrder = Number(document.getElementById('lessonSortInput').value) || 0;
+      const content = document.getElementById('lessonHtmlInput').value;
+      if (!moduleId || !title) { toast('Module and lesson title required.', 'error'); return; }
+      try {
+        if (lessonId) {
+          await api('updateLesson', { lessonId, title, content, sortOrder });
+          toast('Lesson updated.', 'success');
+        } else {
+          await api('createLesson', { moduleId, title, content, sortOrder });
+          toast('Lesson created.', 'success');
+        }
+        resetLessonForm();
+        await refreshCourseContent(true);
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function removeLesson(lessonId) {
+      if (!confirm('Delete this lesson?')) return;
+      try {
+        await api('deleteLesson', { lessonId });
+        toast('Lesson deleted.', 'success');
+        await refreshCourseContent(true);
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    function resetQuizForm() {
+      document.getElementById('editQuizId').value = '';
+      document.getElementById('quizQuestionInput').value = '';
+      document.getElementById('quizOptA').value = '';
+      document.getElementById('quizOptB').value = '';
+      document.getElementById('quizOptC').value = '';
+      document.getElementById('quizOptD').value = '';
+      document.getElementById('quizCorrectSelect').value = '0';
+      document.getElementById('quizExplainInput').value = '';
+    }
+
+    function editQuizInForm(quizId) {
+      const modId = document.getElementById('adminTargetModuleSelect').value;
+      const mod = state.modules.find(m => m.ModuleID === modId);
+      const q = (mod && mod.Quizzes || []).find(x => x.QuizID === quizId);
+      if (!q) return;
+      document.getElementById('editQuizId').value = q.QuizID;
+      document.getElementById('quizQuestionInput').value = q.Question;
+      document.getElementById('quizOptA').value = q.OptionA;
+      document.getElementById('quizOptB').value = q.OptionB;
+      document.getElementById('quizOptC').value = q.OptionC;
+      document.getElementById('quizOptD').value = q.OptionD;
+      document.getElementById('quizCorrectSelect').value = String(q.CorrectIndex ?? 0);
+      document.getElementById('quizExplainInput').value = q.Explanation || '';
+    }
+
+    async function saveQuizForm() {
+      const moduleId = document.getElementById('adminTargetModuleSelect').value;
+      const quizId = document.getElementById('editQuizId').value.trim();
+      const question = document.getElementById('quizQuestionInput').value.trim();
+      const OptionA = document.getElementById('quizOptA').value.trim();
+      const OptionB = document.getElementById('quizOptB').value.trim();
+      const OptionC = document.getElementById('quizOptC').value.trim();
+      const OptionD = document.getElementById('quizOptD').value.trim();
+      const correctIndex = Number(document.getElementById('quizCorrectSelect').value);
+      const explanation = document.getElementById('quizExplainInput').value.trim();
+      if (!moduleId || !question || !OptionA || !OptionB || !OptionC || !OptionD) {
+        toast('Question and all 4 options are required.', 'error');
+        return;
+      }
+      try {
+        if (quizId) {
+          await api('updateQuiz', { quizId, question, OptionA, OptionB, OptionC, OptionD, correctIndex, explanation });
+          toast('Quiz question updated.', 'success');
+        } else {
+          await api('createQuiz', { moduleId, question, OptionA, OptionB, OptionC, OptionD, correctIndex, explanation });
+          toast('Quiz question created.', 'success');
+        }
+        resetQuizForm();
+        await refreshCourseContent(true);
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function removeQuiz(quizId) {
+      if (!confirm('Delete this quiz question?')) return;
+      try {
+        await api('deleteQuiz', { quizId });
+        toast('Quiz question deleted.', 'success');
+        await refreshCourseContent(true);
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    function renderAdminModuleChildren() {
+      const modId = document.getElementById('adminTargetModuleSelect').value;
+      const mod = state.modules.find(m => m.ModuleID === modId);
+      const lessonsEl = document.getElementById('adminLessonsList');
+      const quizzesEl = document.getElementById('adminQuizzesList');
+      if (!mod) {
+        lessonsEl.innerHTML = '';
+        quizzesEl.innerHTML = '';
+        return;
+      }
+      const lessons = mod.Lessons || [];
+      lessonsEl.innerHTML = lessons.length ? lessons.map(l => `
+        <div class="q-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div><strong>${esc(l.Title)}</strong> <span class="small">(#${esc(l.SortOrder)})</span></div>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="editLessonInForm('${esc(l.LessonID)}')">Edit</button>
+            <button class="btn btn-sm danger" onclick="removeLesson('${esc(l.LessonID)}')">Delete</button>
+          </div>
+        </div>
+      `).join('') : '<div class="small">No lessons in this module.</div>';
+
+      const quizzes = mod.Quizzes || [];
+      quizzesEl.innerHTML = quizzes.length ? quizzes.map((q, idx) => `
+        <div class="q-box">
+          <div><strong>Q${idx + 1}.</strong> ${esc(q.Question)}</div>
+          <div class="small" style="margin-top:4px">Answer: <strong>${['A','B','C','D'][q.CorrectIndex] || 'A'}</strong></div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn btn-sm" onclick="editQuizInForm('${esc(q.QuizID)}')">Edit</button>
+            <button class="btn btn-sm danger" onclick="removeQuiz('${esc(q.QuizID)}')">Delete</button>
+          </div>
+        </div>
+      `).join('') : '<div class="small">No quiz questions in this module.</div>';
+    }
+
+    async function loadAdminExamBank() {
+      const examType = document.getElementById('adminExamTypeSelect').value;
+      try {
+        const data = await api('listExamQuestionsAdmin', { examType });
+        state.adminExamBank = data.questions || [];
+        renderAdminExamQuestionsList();
+      } catch (e) {
+        toast('Could not load exam bank: ' + e.message, 'error');
+      }
+    }
+
+    function renderAdminExamQuestionsList() {
+      const el = document.getElementById('adminExamQuestionsList');
+      if (!state.adminExamBank.length) {
+        el.innerHTML = '<div class="small">No questions in this exam bank yet.</div>';
+        return;
+      }
+      el.innerHTML = state.adminExamBank.map((q, idx) => `
+        <div class="q-box">
+          <div class="small"><span class="badge info">${esc(q.ModuleTag || '')}</span></div>
+          <div><strong>Q${idx + 1}.</strong> ${esc(q.Question)}</div>
+          <div class="small" style="margin-top:4px">Correct: <strong>${['A','B','C','D'][q.CorrectIndex] || 'A'}</strong></div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn btn-sm" onclick="editExamQuestionInForm('${esc(q.QuestionID)}')">Edit</button>
+            <button class="btn btn-sm danger" onclick="removeExamQuestion('${esc(q.QuestionID)}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resetExamQuestionForm() {
+      document.getElementById('editExamQuestionId').value = '';
+      document.getElementById('examFormHeading').textContent = 'Add Exam Question';
+      document.getElementById('examQTagInput').value = '';
+      document.getElementById('examQTextInput').value = '';
+      document.getElementById('examOptA').value = '';
+      document.getElementById('examOptB').value = '';
+      document.getElementById('examOptC').value = '';
+      document.getElementById('examOptD').value = '';
+      document.getElementById('examCorrectSelect').value = '0';
+      document.getElementById('examExplainInput').value = '';
+    }
+
+    function editExamQuestionInForm(questionId) {
+      const q = state.adminExamBank.find(x => x.QuestionID === questionId);
+      if (!q) return;
+      document.getElementById('editExamQuestionId').value = q.QuestionID;
+      document.getElementById('examFormHeading').textContent = 'Edit Exam Question';
+      document.getElementById('examQTagInput').value = q.ModuleTag || '';
+      document.getElementById('examQTextInput').value = q.Question;
+      document.getElementById('examOptA').value = q.OptionA;
+      document.getElementById('examOptB').value = q.OptionB;
+      document.getElementById('examOptC').value = q.OptionC;
+      document.getElementById('examOptD').value = q.OptionD;
+      document.getElementById('examCorrectSelect').value = String(q.CorrectIndex ?? 0);
+      document.getElementById('examExplainInput').value = q.Explanation || '';
+    }
+
+    async function saveExamQuestionForm() {
+      const examType = document.getElementById('adminExamTypeSelect').value;
+      const questionId = document.getElementById('editExamQuestionId').value.trim();
+      const moduleTag = document.getElementById('examQTagInput').value.trim();
+      const question = document.getElementById('examQTextInput').value.trim();
+      const OptionA = document.getElementById('examOptA').value.trim();
+      const OptionB = document.getElementById('examOptB').value.trim();
+      const OptionC = document.getElementById('examOptC').value.trim();
+      const OptionD = document.getElementById('examOptD').value.trim();
+      const correctIndex = Number(document.getElementById('examCorrectSelect').value);
+      const explanation = document.getElementById('examExplainInput').value.trim();
+
+      if (!question || !OptionA || !OptionB || !OptionC || !OptionD) {
+        toast('Question and all 4 options are required.', 'error');
+        return;
+      }
+
+      try {
+        if (questionId) {
+          await api('updateExamQuestion', { questionId, moduleTag, question, OptionA, OptionB, OptionC, OptionD, correctIndex, explanation });
+          toast('Exam question updated.', 'success');
+        } else {
+          await api('createExamQuestion', { examType, moduleTag, question, OptionA, OptionB, OptionC, OptionD, correctIndex, explanation });
+          toast('Exam question created.', 'success');
+        }
+        resetExamQuestionForm();
+        await loadAdminExamBank();
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function removeExamQuestion(questionId) {
+      if (!confirm('Delete this exam question?')) return;
+      try {
+        await api('deleteExamQuestion', { questionId });
+        toast('Exam question deleted.', 'success');
+        await loadAdminExamBank();
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    /* ============================================================
+       ADMIN USERS & PASSCODES
+       ============================================================ */
+    async function initUsersAdminTab() {
+      await Promise.all([loadAdminPasscodes(), loadUsersAdmin()]);
+    }
+
+    async function loadAdminPasscodes() {
+      try {
+        const res = await api('getExamPasscodes');
+        const p = res.passcodes || {};
+        document.getElementById('adminMidtermPasscode').value = p.midterm || '';
+        document.getElementById('adminFinalPasscode').value = p.final || '';
+      } catch (e) {}
+    }
+
+    async function saveAdminPasscode(examType) {
+      const inputId = examType === 'final' ? 'adminFinalPasscode' : 'adminMidtermPasscode';
+      const passcode = document.getElementById(inputId).value.trim();
+      try {
+        await api('updateExamPasscode', { examType, passcode });
+        toast(examType.toUpperCase() + ' passcode updated.', 'success');
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function loadUsersAdmin() {
+      try {
+        const data = await api('listUsers');
+        const users = data.users || [];
+        document.getElementById('adminUsersTable').innerHTML = `
+          <table class="data">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${users.map(u => `
+                <tr>
+                  <td>${esc(u.Name)}</td>
+                  <td>${esc(u.Email)}</td>
+                  <td>
+                    <select onchange="quickUpdateUser('${esc(u.Email)}', 'role', this.value)">
+                      <option value="learner" ${u.Role === 'learner' ? 'selected' : ''}>learner</option>
+                      <option value="instructor" ${u.Role === 'instructor' ? 'selected' : ''}>instructor</option>
+                      <option value="admin" ${u.Role === 'admin' ? 'selected' : ''}>admin</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select onchange="quickUpdateUser('${esc(u.Email)}', 'status', this.value)">
+                      <option value="active" ${u.Status === 'active' ? 'selected' : ''}>active</option>
+                      <option value="pending" ${u.Status === 'pending' ? 'selected' : ''}>pending</option>
+                      <option value="suspended" ${u.Status === 'suspended' ? 'selected' : ''}>suspended</option>
+                    </select>
+                  </td>
+                  <td><button class="btn btn-sm danger" onclick="quickDeleteUser('${esc(u.Email)}')">Delete</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (e) {
+        toast('Could not load users: ' + e.message, 'error');
+      }
+    }
+
+    async function adminCreateUserAccount() {
+      const name = document.getElementById('newUserName').value.trim();
+      const email = document.getElementById('newUserEmail').value.trim();
+      const password = document.getElementById('newUserPass').value;
+      const role = document.getElementById('newUserRole').value;
+      const status = document.getElementById('newUserStatus').value;
+      try {
+        await api('adminCreateUser', { name, email, password, role, status });
+        document.getElementById('newUserName').value = '';
+        document.getElementById('newUserEmail').value = '';
+        document.getElementById('newUserPass').value = '';
+        toast('User account created.', 'success');
+        await loadUsersAdmin();
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function quickUpdateUser(email, field, value) {
+      try {
+        await api('updateUser', { email, [field]: value });
+        toast('Updated ' + email, 'success');
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    async function quickDeleteUser(email) {
+      if (!confirm('Delete user ' + email + '?')) return;
+      try {
+        await api('deleteUser', { email });
+        toast('Deleted ' + email, 'success');
+        await loadUsersAdmin();
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    /* ============================================================
+       SERVICE WORKER & BOOTSTRAP
+       ============================================================ */
+    function registerServiceWorker() {
+      if (OFFLINE_CFG.ENABLED === false) return;
+      if (!('serviceWorker' in navigator)) return;
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register(`./${SW_FILE}`).catch((err) => {
+          console.warn('[LMS] Service Worker registration failed:', err);
+        });
+      });
+    }
+
+    window.addEventListener('online', updateNetPill);
+    window.addEventListener('offline', updateNetPill);
+
+    applyBrandLogos();
+    registerServiceWorker();
+
+    (async function init() {
+      loadSavedSession();
+      renderAuthShell();
+      updateNetPill();
+
+      if (OFFLINE_CFG.SYNC_INTERVAL_MS) {
+        setInterval(() => {
+          if (navigator.onLine && state.token && getQueue().length > 0) {
+            flushOfflineQueue();
+          }
+        }, OFFLINE_CFG.SYNC_INTERVAL_MS);
+      }
+
+      if (state.token) {
+        try {
+          const me = await api('me');
+          saveSession(state.token, me.user);
+          renderAuthShell();
+          await onSignedIn();
+        } catch (e) {
+          if (!navigator.onLine && state.user) {
+            await refreshCourseContent(false);
+          }
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
