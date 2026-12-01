@@ -2309,8 +2309,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 });
   /* =============================================================================
  * STAFF EDIT — self-contained, safe to append at the end of the script.
- * Does not modify any existing function; injects an Edit button into each
- * staff row via MutationObserver, and opens a <dialog> for editing.
+ *
+ * Fix vs. previous version: the submit handler now uses raw fetch() instead
+ * of calling api(payload). The existing api() helper expects
+ *   api(actionString, dataObject)
+ * so calling api(payloadObject) was turning the whole payload into the
+ * action field → server logged "Unknown action: [object Object]".
+ * Direct fetch() sidesteps that ambiguity entirely.
  * ========================================================================== */
 (function () {
   "use strict";
@@ -2319,8 +2324,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     var dialog = document.getElementById("staff-edit-dialog");
     if (!dialog) { return; }
 
-    var editStatus  = document.getElementById("staff-edit-status");
-    var staffBody   = document.getElementById("staff-body");
+    var editStatus   = document.getElementById("staff-edit-status");
+    var staffBody    = document.getElementById("staff-body");
     var editingEmail = "";
 
     /* ---------- select population ---------- */
@@ -2392,22 +2397,34 @@ document.addEventListener("DOMContentLoaded", async function () {
       });
     }
 
-    /* ---------- submit ---------- */
+    /* ---------- submit (raw fetch — no api() dependency) ---------- */
     var form = document.getElementById("form-edit-staff");
     if (form) {
       form.addEventListener("submit", async function (ev) {
         ev.preventDefault();
 
-        if (typeof api !== "function") {
-          console.error("[staff-edit] api() helper not found.");
+        if (!editingEmail || editingEmail.indexOf("@") === -1) {
+          if (editStatus) {
+            editStatus.textContent = "No staff member selected.";
+            editStatus.className = "form-status is-error";
+            editStatus.hidden = false;
+          }
           return;
         }
 
         var st = (typeof state !== "undefined" && state) ? state : null;
+        if (!st || !st.token) {
+          if (editStatus) {
+            editStatus.textContent = "Your admin session has expired. Please sign in again.";
+            editStatus.className = "form-status is-error";
+            editStatus.hidden = false;
+          }
+          return;
+        }
 
         var payload = {
           action:         "adminUpdateStaff",
-          token:          st ? st.token : "",
+          token:          st.token,
           email:          editingEmail,
           fullName:       (document.getElementById("edit-fullName")       || {}).value || "",
           sex:            (document.getElementById("edit-sex")            || {}).value || "",
@@ -2424,14 +2441,19 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (saveBtn) { saveBtn.disabled = true; }
 
         try {
-          var res = await api(payload);
+          var response = await fetch(API_URL, {
+            method:  "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body:    JSON.stringify(payload)
+          });
+          var res = await response.json();
 
           if (!res || !res.success) {
             if (res && res.fieldErrors) {
               Object.keys(res.fieldErrors).forEach(function (field) {
-                var msg  = res.fieldErrors[field];
-                var p    = dialog.querySelector('[data-error-for="' + field + '"]');
-                var inp  = document.getElementById("edit-" + field);
+                var msg = res.fieldErrors[field];
+                var p   = dialog.querySelector('[data-error-for="' + field + '"]');
+                var inp = document.getElementById("edit-" + field);
                 if (p)   { p.textContent = msg; p.hidden = false; }
                 if (inp) { inp.setAttribute("aria-invalid", "true"); }
               });
@@ -2444,7 +2466,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
           }
 
-          /* patch local cache */
+          /* patch local cache so the table updates without a refetch */
           if (st && Array.isArray(st.staffList) && res.staff) {
             for (var i = 0; i < st.staffList.length; i++) {
               if (st.staffList[i].email === editingEmail) {
@@ -2454,7 +2476,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
           }
 
-          /* re-render if a helper exists — otherwise the observer picks up the change */
+          /* re-render if a helper exists — the observer also catches DOM changes */
           if (typeof renderStaffTable === "function") { renderStaffTable(); }
 
           if (typeof dialog.close === "function") { dialog.close(); }
@@ -2486,7 +2508,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       var email = tr.getAttribute("data-email") || "";
       if (!email) {
-        var tdEmail = tr.children[1];        /* Email is column 2 in the header */
+        var tdEmail = tr.children[1];      /* Email is column 2 in the header */
         if (tdEmail) { email = (tdEmail.textContent || "").trim(); }
       }
       if (!email || email === "Loading\u2026" || email.indexOf("@") === -1) { return; }
