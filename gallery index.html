@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Gallery &amp; Resources — PDFs, videos and photos from the Pediatrics &amp; Child Health Nursing unit, Wollo University.">
+<title>Gallery &amp; Resources | PCHN — Wollo University</title>
+
+<!--
+  =============================================================================
+  SETUP — gallery/index.html
+  =============================================================================
+  1. Deploy gallery/code.gs as its own Apps Script Web App (execute as you,
+     access: anyone). Copy the /exec URL.
+  2. Paste that URL into API_URL below.
+  3. Commit gallery/index.html to your repo.
+  4. Run setupGallery() and setAdminCredentials() once inside the Apps Script
+     editor (see the header of code.gs).
+  =============================================================================
+-->
+
+<style>
+  :root{
+    --brand:#5b21b6; --brand-dark:#3b0f7a; --brand-mid:#7c3aed;
+    --brand-soft:#ede9fe; --ink:#1b1630; --muted:#5c5470;
+    --line:#ddd3ef; --bg:#f4f0fb; --white:#fff;
+    --red:#a5211b; --red-soft:#fbeceb;
+    --green:#1a6b3c; --green-soft:#e8f4ec;
+    --gold:#f0b429;
+    --shadow:0 1px 2px rgba(43,16,86,.07),0 10px 28px rgba(43,16,86,.10);
+    --font:"Segoe UI","Noto Sans",system-ui,-apple-system,"Helvetica Neue",Arial,
+           "Noto Sans Ethiopic","Nyala","Abyssinica SIL",sans-serif;
+  }
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; font-family:var(--font); font-size:16px; line-height:1.6;
+    color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ line-height:1.25; margin:0 0 .5rem; font-weight:700; }
+  a{ color:var(--brand); }
+  :focus-visible{ outline:3px solid var(--brand-mid); outline-offset:2px; border-radius:4px; }
+  .site-header :focus-visible{ outline-color:var(--gold); }
+  .skip-link{
+    position:absolute; left:-9999px; top:0; z-index:999;
+    background:var(--white); color:var(--brand-dark);
+    padding:.75rem 1.25rem; border-radius:0 0 8px 0; font-weight:700;
+  }
+  .skip-link:focus{ left:0; }
+  .wrap{ width:100%; max-width:1180px; margin:0 auto; padding:0 1.25rem; }
+
+  /* ---------- header ---------- */
+  .site-header{
+    background:linear-gradient(135deg,#2c0a5e 0%,var(--brand) 62%,var(--brand-mid) 100%);
+    color:#fff; padding:1.5rem 0 1.1rem; border-bottom:4px solid var(--gold);
+  }
+  .header-inner{
+    display:flex; flex-wrap:wrap; gap:1.25rem;
+    align-items:center; justify-content:space-between;
+  }
+  .brand{ display:flex; gap:1rem; align-items:center; flex:1 1 420px; min-width:0; }
+  .brand-mark{
+    flex:none; display:grid; place-items:center; width:52px; height:52px;
+    border-radius:12px; background:rgba(255,255,255,.14);
+    border:1.5px solid rgba(255,255,255,.42);
+    color:#ffd98a; font-weight:800; font-size:.82rem; letter-spacing:.06em;
+  }
+  .eyebrow{
+    margin:0 0 .25rem; font-size:.74rem; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase; color:#d9c9fb;
+  }
+  .site-title{ margin:0; font-size:clamp(1rem,1.9vw,1.2rem); font-weight:700; color:#fff; }
+  .site-nav{ display:flex; flex-wrap:wrap; gap:.4rem; }
+  .site-nav a, .site-nav button{
+    appearance:none; font:inherit; font-weight:600; font-size:.88rem;
+    color:#fff; background:rgba(255,255,255,.12);
+    border:1.5px solid rgba(255,255,255,.34);
+    padding:.45rem .85rem; border-radius:999px; text-decoration:none; cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .site-nav a:hover, .site-nav button:hover{ background:rgba(255,255,255,.24); color:#fff; }
+  .site-nav a[aria-current="page"]{ background:#fff; color:var(--brand-dark); border-color:#fff; }
+
+  /* ---------- layout ---------- */
+  main{ padding:2rem 0 3rem; }
+  .view[hidden]{ display:none !important; }
+  .hero{
+    background:var(--white); border:1px solid var(--line); border-radius:12px;
+    box-shadow:var(--shadow); padding:clamp(1.4rem,3vw,2.2rem);
+    margin-bottom:1.5rem; position:relative; overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0 0 auto 0; height:5px;
+    background:linear-gradient(90deg,var(--brand),var(--brand-mid) 55%,var(--gold));
+  }
+  .hero h1{ font-size:clamp(1.3rem,2.6vw,1.8rem); }
+  .hero p{ color:var(--muted); margin:0; max-width:70ch; }
+
+  /* ---------- filter tabs ---------- */
+  .toolbar{
+    display:flex; flex-wrap:wrap; gap:.75rem;
+    align-items:center; justify-content:space-between;
+    margin-bottom:1rem;
+  }
+  .filter-tabs{ display:flex; flex-wrap:wrap; gap:.35rem; }
+  .filter-tabs button{
+    appearance:none; font:inherit; font-weight:600; font-size:.85rem;
+    background:var(--white); color:var(--brand-dark);
+    border:1.5px solid var(--line); border-radius:999px;
+    padding:.42rem .9rem; cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .filter-tabs button:hover{ background:var(--brand-soft); border-color:var(--brand); }
+  .filter-tabs button[aria-selected="true"]{
+    background:var(--brand); color:#fff; border-color:var(--brand);
+  }
+  .toolbar input[type="search"]{
+    font:inherit; font-size:.92rem;
+    padding:.5rem .8rem; border:1.5px solid #c3b6dd; border-radius:8px;
+    background:var(--white); min-width:220px; max-width:340px;
+  }
+  .toolbar input[type="search"]:focus{
+    border-color:var(--brand); box-shadow:0 0 0 3px rgba(124,58,237,.18); outline:none;
+  }
+
+  /* ---------- grid ---------- */
+  .gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));
+    gap:1.1rem;
+  }
+  .g-card{
+    background:var(--white); border:1px solid var(--line);
+    border-radius:12px; box-shadow:var(--shadow);
+    overflow:hidden; display:flex; flex-direction:column;
+    cursor:pointer; text-align:left;
+    padding:0; font:inherit; color:inherit;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .g-card:hover{ transform:translateY(-2px); box-shadow:0 14px 34px rgba(43,16,86,.14); border-color:var(--brand-mid); }
+  .g-thumb{
+    aspect-ratio:16/10; background:#ede9fe;
+    display:grid; place-items:center; overflow:hidden; position:relative;
+    color:var(--brand-dark);
+  }
+  .g-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .g-thumb .g-icon{ font-size:2.2rem; line-height:1; }
+  .g-thumb .g-badge{
+    position:absolute; top:.55rem; left:.55rem;
+    background:rgba(255,255,255,.92); color:var(--brand-dark);
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+    padding:.2rem .55rem; border-radius:999px;
+  }
+  .g-thumb .g-play{
+    position:absolute; inset:0; display:grid; place-items:center;
+    background:rgba(27,22,48,.25); color:#fff; font-size:2.4rem;
+    text-shadow:0 2px 6px rgba(0,0,0,.4);
+  }
+  .g-body{ padding:.85rem 1rem 1rem; display:flex; flex-direction:column; gap:.3rem; }
+  .g-body h3{ font-size:.95rem; color:var(--brand-dark); margin:0; line-height:1.35; word-break:break-word; }
+  .g-body p{ margin:0; color:var(--muted); font-size:.83rem; line-height:1.45;
+             display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .g-body .g-meta{ font-size:.74rem; color:var(--muted); margin-top:.2rem; }
+
+  .status-line{
+    margin:.5rem 0 1rem; padding:.7rem .9rem; border-radius:8px;
+    font-size:.9rem; font-weight:600; border:1px solid transparent;
+  }
+  .status-line[hidden]{ display:none; }
+  .status-line.is-error{ background:var(--red-soft); border-color:#f0cdca; color:var(--red); }
+  .status-line.is-info{ background:var(--brand-soft); border-color:#d3c6f5; color:var(--brand-dark); }
+  .status-line.is-ok{ background:var(--green-soft); border-color:#bfe0cc; color:var(--green); }
+  .loading-line, .empty-line{
+    grid-column:1 / -1; text-align:center; color:var(--muted);
+    font-style:italic; padding:2rem 0; margin:0;
+  }
+  .admin-link{ margin-top:2rem; font-size:.85rem; text-align:right; color:var(--muted); }
+  .admin-link a{ color:var(--muted); text-decoration:none; }
+  .admin-link a:hover{ color:var(--brand); text-decoration:underline; }
+
+  /* ---------- admin panel ---------- */
+  .panel{
+    background:var(--white); border:1px solid var(--line); border-radius:12px;
+    box-shadow:var(--shadow); padding:1.5rem; margin-bottom:1.25rem;
+  }
+  .panel h2{ font-size:1.2rem; margin-bottom:1rem; }
+  .field{ margin-bottom:.9rem; }
+  .field label{ display:block; font-weight:600; font-size:.85rem; margin-bottom:.28rem; color:#2a2044; }
+  .req{ color:var(--red); }
+  .hint{ display:block; font-weight:400; font-size:.78rem; color:var(--muted); margin-top:.25rem; }
+  input[type="text"], input[type="email"], input[type="password"], input[type="url"],
+  input[type="number"], select, textarea{
+    width:100%; font:inherit; font-size:.92rem;
+    padding:.55rem .7rem; border:1.5px solid #c3b6dd; border-radius:8px;
+    background:var(--white); color:var(--ink);
+  }
+  input:focus, select:focus, textarea:focus{
+    border-color:var(--brand); box-shadow:0 0 0 3px rgba(124,58,237,.18); outline:none;
+  }
+  textarea{ min-height:80px; resize:vertical; }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:.9rem; }
+  @media (max-width:560px){ .field-row{ grid-template-columns:1fr; } }
+  .field-error{ margin:.25rem 0 0; font-size:.8rem; font-weight:600; color:var(--red); }
+  .field-error[hidden]{ display:none; }
+
+  .btn{
+    appearance:none; font:inherit; font-weight:700; font-size:.9rem;
+    display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+    padding:.6rem 1.1rem; border-radius:8px; border:1.5px solid transparent;
+    cursor:pointer; text-decoration:none;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:disabled{ opacity:.55; cursor:not-allowed; }
+  .btn-primary{ background:var(--brand); color:#fff; }
+  .btn-primary:hover:not(:disabled){ background:var(--brand-dark); }
+  .btn-outline{ background:var(--white); color:var(--brand-dark); border-color:var(--line); }
+  .btn-outline:hover:not(:disabled){ background:var(--brand-soft); border-color:var(--brand); }
+  .btn-danger{ background:var(--white); color:var(--red); border-color:#f0cdca; }
+  .btn-danger:hover:not(:disabled){ background:var(--red-soft); }
+  .btn-sm{ padding:.3rem .65rem; font-size:.78rem; border-radius:6px; }
+
+  .admin-actions{ display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+
+  .table-scroll{ overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
+  table{ width:100%; border-collapse:collapse; font-size:.86rem; background:var(--white); }
+  thead th{
+    text-align:left; background:#f2edfc; color:#2a2044;
+    font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    padding:.55rem .7rem; border-bottom:1.5px solid var(--line); white-space:nowrap;
+  }
+  tbody td{ padding:.55rem .7rem; border-bottom:1px solid #f0ebfa; vertical-align:middle; }
+  tbody tr:last-child td{ border-bottom:0; }
+  tbody tr:hover{ background:#faf7ff; }
+  .cell-empty{ color:var(--muted); font-style:italic; text-align:center; padding:1.5rem .7rem !important; }
+  .mono{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.85em; }
+
+  .badge{
+    display:inline-block; font-size:.7rem; font-weight:700;
+    letter-spacing:.05em; text-transform:uppercase;
+    padding:.15rem .5rem; border-radius:999px; border:1px solid transparent; white-space:nowrap;
+  }
+  .badge-pdf{ background:#fde8e8; color:#a5211b; border-color:#f5c6c6; }
+  .badge-video{ background:#e7f1fb; color:#1b4f88; border-color:#c6ddf3; }
+  .badge-photo{ background:#e8f4ec; color:#1a6b3c; border-color:#bfe0cc; }
+  .badge-visible{ background:var(--green-soft); color:var(--green); border-color:#bfe0cc; }
+  .badge-hidden{ background:#f2edfc; color:var(--muted); border-color:var(--line); }
+
+  /* ---------- dialogs ---------- */
+  dialog{
+    width:min(920px, 95vw); max-height:90vh; overflow:auto;
+    padding:0; border:0; border-radius:12px;
+    box-shadow:0 20px 60px rgba(43,16,86,.4);
+    color:var(--ink); background:var(--white);
+  }
+  dialog::backdrop{ background:rgba(27,22,48,.65); }
+  .lightbox-body{ padding:1rem 1.25rem; }
+  .lightbox-body h3{ margin:0 0 .3rem; font-size:1.15rem; }
+  .lightbox-body .meta{ color:var(--muted); font-size:.85rem; margin-bottom:.75rem; }
+  .lightbox-body .media{ background:#1b1630; border-radius:8px; overflow:hidden; }
+  .lightbox-body .media img, .lightbox-body .media iframe{
+    display:block; width:100%; max-height:70vh; border:0; background:#000;
+  }
+  .lightbox-body .desc{ margin-top:.75rem; color:#2a2044; font-size:.92rem; white-space:pre-wrap; }
+  .lightbox-body .open-link{ display:inline-block; margin-top:.6rem; font-weight:700; }
+  #lightbox-close{
+    position:sticky; top:0; float:right; margin:.5rem .5rem 0 0;
+    appearance:none; border:0; background:rgba(27,22,48,.06);
+    width:36px; height:36px; border-radius:50%; font-size:1.3rem; cursor:pointer;
+    color:var(--ink);
+  }
+  #lightbox-close:hover{ background:rgba(27,22,48,.14); }
+
+  dialog.form-dialog{ width:min(640px, 95vw); padding:1.4rem; }
+  .form-dialog .dialog-actions{
+    display:flex; gap:.5rem; justify-content:flex-end;
+    margin-top:1rem; padding-top:.9rem; border-top:1px solid var(--line);
+  }
+
+  @media (max-width:640px){
+    .header-inner{ flex-direction:column; align-items:stretch; }
+    .toolbar input[type="search"]{ max-width:none; width:100%; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">PCHN</div>
+      <div>
+        <p class="eyebrow">Wollo University · College of Medicine &amp; Health Sciences</p>
+        <h1 class="site-title">Gallery &amp; Resources — PDFs, videos, photos</h1>
+      </div>
+    </div>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="../">← Portal</a>
+      <a href="#gallery" data-nav="gallery">Gallery</a>
+      <a href="#admin" data-nav="admin">Admin</a>
+      <button type="button" id="nav-signout" hidden>Sign out</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+
+    <!-- ============================ GALLERY VIEW ============================ -->
+    <section class="view" id="view-gallery" aria-labelledby="gallery-heading">
+      <div class="hero">
+        <h1 id="gallery-heading">Gallery &amp; Resources</h1>
+        <p>Clinical references, teaching materials, OSCE media and event photographs
+           maintained by the Pediatrics &amp; Child Health Nursing unit. Filter by media
+           type or search by title and tag.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-tabs" role="tablist" aria-label="Filter by media type">
+          <button type="button" data-filter="all"   role="tab" aria-selected="true">All</button>
+          <button type="button" data-filter="pdf"   role="tab" aria-selected="false">PDFs</button>
+          <button type="button" data-filter="video" role="tab" aria-selected="false">Videos</button>
+          <button type="button" data-filter="photo" role="tab" aria-selected="false">Photos</button>
+        </div>
+        <input type="search" id="gallery-search" placeholder="Search title, description, tag…" aria-label="Search gallery">
+      </div>
+
+      <p class="status-line" id="gallery-status" role="status" hidden></p>
+
+      <div class="gallery-grid" id="gallery-grid">
+        <p class="loading-line">Loading gallery…</p>
+      </div>
+      <p class="empty-line" id="gallery-empty" hidden></p>
+
+      <p class="admin-link"><a href="#admin">Administrator sign in →</a></p>
+    </section>
+
+    <!-- ============================ ADMIN VIEW ============================== -->
+    <section class="view" id="view-admin" aria-labelledby="admin-heading" hidden>
+
+      <!-- login -->
+      <div class="panel" id="admin-login-panel" style="max-width:520px;margin:0 auto">
+        <h2 id="admin-heading">Administrator sign in</h2>
+        <p class="status-line" id="admin-status" role="status" hidden></p>
+        <form id="form-admin-login" novalidate>
+          <div class="field">
+            <label for="admin-email">Email <span class="req">*</span></label>
+            <input type="email" id="admin-email" name="email" required maxlength="120" autocomplete="username">
+          </div>
+          <div class="field">
+            <label for="admin-password">Password <span class="req">*</span></label>
+            <input type="password" id="admin-password" name="password" required maxlength="100" autocomplete="current-password">
+          </div>
+          <button class="btn btn-primary" type="submit" id="admin-login-submit">Sign in</button>
+        </form>
+      </div>
+
+      <!-- dashboard -->
+      <div id="admin-dashboard" hidden>
+        <div class="panel">
+          <div class="admin-actions">
+            <h2 style="flex:1;margin:0">Manage resources</h2>
+            <button class="btn btn-outline btn-sm" type="button" id="admin-refresh">Refresh</button>
+            <button class="btn btn-outline btn-sm" type="button" id="admin-signout">Sign out</button>
+          </div>
+          <p class="status-line" id="admin-dash-status" role="status" hidden></p>
+
+          <h3 style="font-size:1rem;margin:.5rem 0 .75rem">Add a resource</h3>
+          <form id="form-add-resource" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="add-title">Title <span class="req">*</span></label>
+                <input type="text" id="add-title" name="title" required maxlength="200">
+                <p class="field-error" data-error-for="title" hidden></p>
+              </div>
+              <div class="field">
+                <label for="add-type">Media type <span class="req">*</span></label>
+                <select id="add-type" name="type" required>
+                  <option value="">Select…</option>
+                  <option value="pdf">PDF</option>
+                  <option value="video">Video</option>
+                  <option value="photo">Photo</option>
+                </select>
+                <p class="field-error" data-error-for="type" hidden></p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="add-sourceType">Source <span class="req">*</span></label>
+                <select id="add-sourceType" name="sourceType" required>
+                  <option value="">Select…</option>
+                  <option value="drive">Google Drive</option>
+                  <option value="youtube">YouTube</option>
+                  <option value="vimeo">Vimeo</option>
+                  <option value="direct">Direct URL</option>
+                </select>
+                <p class="field-error" data-error-for="sourceType" hidden></p>
+              </div>
+              <div class="field">
+                <label for="add-order">Display order</label>
+                <input type="number" id="add-order" name="order" min="0" step="1" value="0">
+                <span class="hint">Lower numbers appear first.</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="add-sourceUrl">Source URL <span class="req">*</span></label>
+              <input type="url" id="add-sourceUrl" name="sourceUrl" required maxlength="500"
+                     placeholder="https://…">
+              <span class="hint" id="add-source-hint">Paste a Google Drive share link (Anyone with the link can view).</span>
+              <p class="field-error" data-error-for="sourceUrl" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="add-thumbnailUrl">Custom thumbnail URL (optional)</label>
+              <input type="url" id="add-thumbnailUrl" name="thumbnailUrl" maxlength="500"
+                     placeholder="Leave blank to auto-derive from the source">
+              <p class="field-error" data-error-for="thumbnailUrl" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="add-description">Description</label>
+              <textarea id="add-description" name="description" maxlength="2000"
+                        placeholder="Optional short description shown in the lightbox."></textarea>
+              <p class="field-error" data-error-for="description" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="add-tags">Tags</label>
+              <input type="text" id="add-tags" name="tags" maxlength="300"
+                     placeholder="Comma-separated, e.g. NRP, OSCE, neonatal">
+              <p class="field-error" data-error-for="tags" hidden></p>
+            </div>
+
+            <div class="field" style="display:flex;gap:.5rem;align-items:center">
+              <input type="checkbox" id="add-visible" name="visible" checked style="width:auto">
+              <label for="add-visible" style="margin:0;font-weight:500">Visible to the public</label>
+            </div>
+
+            <button class="btn btn-primary" type="submit" id="add-submit">Add resource</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:1rem;margin:0 0 .75rem">All resources</h3>
+          <div class="table-scroll">
+            <table>
+              <caption class="visually-hidden">All gallery resources</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Title</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Source</th>
+                  <th scope="col">Visible</th>
+                  <th scope="col">Order</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="resources-body">
+                <tr><td class="cell-empty" colspan="6">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ============================ LIGHTBOX ============================== -->
+<dialog id="lightbox" aria-labelledby="lightbox-title">
+  <button type="button" id="lightbox-close" aria-label="Close">×</button>
+  <div class="lightbox-body">
+    <h3 id="lightbox-title"></h3>
+    <p class="meta" id="lightbox-meta"></p>
+    <div class="media" id="lightbox-media"></div>
+    <p class="desc" id="lightbox-desc"></p>
+    <a class="open-link" id="lightbox-open" target="_blank" rel="noopener noreferrer" hidden>Open in a new tab →</a>
+  </div>
+</dialog>
+
+<!-- ============================ EDIT DIALOG =========================== -->
+<dialog class="form-dialog" id="edit-dialog" aria-labelledby="edit-heading">
+  <form id="form-edit-resource" novalidate>
+    <h2 id="edit-heading" style="font-size:1.15rem">Edit resource</h2>
+    <p class="status-line" id="edit-status" role="status" hidden></p>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="edit-title">Title <span class="req">*</span></label>
+        <input type="text" id="edit-title" name="title" required maxlength="200">
+        <p class="field-error" data-error-for="title" hidden></p>
+      </div>
+      <div class="field">
+        <label for="edit-type">Media type <span class="req">*</span></label>
+        <select id="edit-type" name="type" required>
+          <option value="pdf">PDF</option>
+          <option value="video">Video</option>
+          <option value="photo">Photo</option>
+        </select>
+        <p class="field-error" data-error-for="type" hidden></p>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="edit-sourceType">Source <span class="req">*</span></label>
+        <select id="edit-sourceType" name="sourceType" required>
+          <option value="drive">Google Drive</option>
+          <option value="youtube">YouTube</option>
+          <option value="vimeo">Vimeo</option>
+          <option value="direct">Direct URL</option>
+        </select>
+        <p class="field-error" data-error-for="sourceType" hidden></p>
+      </div>
+      <div class="field">
+        <label for="edit-order">Display order</label>
+        <input type="number" id="edit-order" name="order" min="0" step="1" value="0">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="edit-sourceUrl">Source URL <span class="req">*</span></label>
+      <input type="url" id="edit-sourceUrl" name="sourceUrl" required maxlength="500">
+      <p class="field-error" data-error-for="sourceUrl" hidden></p>
+    </div>
+
+    <div class="field">
+      <label for="edit-thumbnailUrl">Thumbnail URL</label>
+      <input type="url" id="edit-thumbnailUrl" name="thumbnailUrl" maxlength="500">
+    </div>
+
+    <div class="field">
+      <label for="edit-description">Description</label>
+      <textarea id="edit-description" name="description" maxlength="2000"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="edit-tags">Tags</label>
+      <input type="text" id="edit-tags" name="tags" maxlength="300">
+    </div>
+
+    <div class="field" style="display:flex;gap:.5rem;align-items:center">
+      <input type="checkbox" id="edit-visible" name="visible" style="width:auto">
+      <label for="edit-visible" style="margin:0;font-weight:500">Visible to the public</label>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline" id="edit-cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="edit-save">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="site-footer" style="background:#3b0f7a;color:#dcd2f5;padding:1.5rem 0;font-size:.85rem;text-align:center">
+  <div class="wrap">© Wollo University · College of Medicine &amp; Health Sciences · Gallery &amp; Resources</div>
+</footer>
+
+<script>
+"use strict";
+
+/* =============================================================================
+ * ⚠️  THE ONLY LINE YOU MUST EDIT ⚠️
+ * Paste the Apps Script /exec URL of gallery/code.gs (deployed as its own
+ * Web App) between the quotes.
+ * ========================================================================== */
+const API_URL = "PASTE_YOUR_GALLERY_APPS_SCRIPT_URL_HERE";
+/* ========================================================================== */
+
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+const state = {
+  token: localStorage.getItem("gallery_token") || "",
+  items: [],
+  filter: "all",
+  query: "",
+  editingId: ""
+};
+
+/* ---------- small helpers ---------- */
+function esc(v){
+  return String(v == null ? "" : v).replace(/[&<>"']/g, c => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+function fmtDate(iso){
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"numeric" });
+}
+function setStatus(el, msg, kind){
+  if (!el) return;
+  if (!msg) { el.hidden = true; el.textContent = ""; return; }
+  el.textContent = msg;
+  el.className = "status-line is-" + (kind || "info");
+  el.hidden = false;
+}
+
+/* ---------- id extractors ---------- */
+function driveId(url){
+  const m = /\/file\/d\/([A-Za-z0-9_-]+)/.exec(url || "")
+         || /[?&]id=([A-Za-z0-9_-]+)/.exec(url || "")
+         || /\/d\/([A-Za-z0-9_-]+)/.exec(url || "");
+  return m ? m[1] : "";
+}
+function youTubeId(url){
+  const m = /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(url || "");
+  return m ? m[1] : "";
+}
+function vimeoId(url){
+  const m = /vimeo\.com\/(?:video\/)?(\d+)/.exec(url || "");
+  return m ? m[1] : "";
+}
+
+/* ---------- derived media URLs ---------- */
+function thumbFor(item){
+  if (item.thumbnailUrl) return item.thumbnailUrl;
+  if (item.sourceType === "youtube"){
+    const id = youTubeId(item.sourceUrl);
+    return id ? "https://img.youtube.com/vi/" + id + "/hqdefault.jpg" : "";
+  }
+  if (item.sourceType === "drive"){
+    const id = driveId(item.sourceUrl);
+    if (id){
+      if (item.type === "photo") return "https://lh3.googleusercontent.com/d/" + id + "=w800";
+      return "https://drive.google.com/thumbnail?id=" + id + "&sz=w800";
+    }
+  }
+  return "";
+}
+function embedFor(item){
+  if (item.sourceType === "youtube"){
+    const id = youTubeId(item.sourceUrl);
+    return id ? "https://www.youtube.com/embed/" + id : "";
+  }
+  if (item.sourceType === "vimeo"){
+    const id = vimeoId(item.sourceUrl);
+    return id ? "https://player.vimeo.com/video/" + id : "";
+  }
+  if (item.sourceType === "drive"){
+    const id = driveId(item.sourceUrl);
+    if (!id) return "";
+    if (item.type === "photo") return "https://lh3.googleusercontent.com/d/" + id + "=w1600";
+    return "https://drive.google.com/file/d/" + id + "/preview";
+  }
+  return item.sourceUrl || "";
+}
+
+/* ---------- API client ---------- */
+async function api(action, payload){
+  if (!API_URL || API_URL.indexOf("http") !== 0){
+    throw new Error("API_URL is not configured. Paste your gallery Apps Script /exec URL at the top of the script.");
+  }
+  const body = Object.assign({ action: action }, payload || {});
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body),
+      redirect: "follow"
+    });
+  } catch {
+    throw new Error("Could not reach the server. Check your connection and try again.");
+  }
+  if (!res.ok) throw new Error("The server responded with an error (" + res.status + ").");
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); }
+  catch { throw new Error("The server returned an unexpected response."); }
+  return data;
+}
+function unwrap(data){
+  if (!data || data.success !== true){
+    const e = new Error((data && data.error) || "Something went wrong.");
+    e.fieldErrors = (data && data.fieldErrors) || null;
+    throw e;
+  }
+  return data;
+}
+
+/* ---------- routing ---------- */
+function showView(name){
+  if (name !== "gallery" && name !== "admin") name = "gallery";
+  $$(".view").forEach(v => v.hidden = true);
+  const target = $("#view-" + name);
+  if (target) target.hidden = false;
+
+  $$("[data-nav]").forEach(a => {
+    if (a.getAttribute("data-nav") === name) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+
+  const heading = $("#view-" + name + " h1, #view-" + name + " h2");
+  if (heading){ heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
+  window.scrollTo({ top: 0, behavior: "auto" });
+
+  if (name === "gallery") loadGallery();
+  if (name === "admin"){
+    if (state.token) { showAdminDashboard(); loadAdminResources(); }
+    else showAdminLogin();
+  }
+}
+function routeFromHash(){
+  const h = (window.location.hash || "#gallery").replace(/^#/, "");
+  showView(h === "admin" ? "admin" : "gallery");
+}
+
+/* ============================================================================
+ *  PUBLIC GALLERY
+ * ========================================================================== */
+async function loadGallery(){
+  const grid = $("#gallery-grid");
+  const empty = $("#gallery-empty");
+  const status = $("#gallery-status");
+  setStatus(status, "", null);
+  empty.hidden = true;
+
+  if (!state.items.length){
+    grid.innerHTML = '<p class="loading-line">Loading gallery…</p>';
+  }
+
+  try {
+    const data = unwrap(await api("galleryList", {}));
+    state.items = data.resources || [];
+    renderGallery();
+  } catch (err){
+    setStatus(status, err.message, "error");
+    if (!state.items.length){
+      grid.innerHTML = "";
+      empty.hidden = false;
+      empty.textContent = "The gallery could not be loaded right now. Please try again shortly.";
+    }
+  }
+}
+
+function renderGallery(){
+  const grid = $("#gallery-grid");
+  const empty = $("#gallery-empty");
+  const q = state.query.toLowerCase();
+  const filter = state.filter;
+
+  const rows = state.items.filter(it => {
+    if (filter !== "all" && it.type !== filter) return false;
+    if (!q) return true;
+    return (it.title + " " + (it.description || "") + " " + (it.tags || ""))
+      .toLowerCase().indexOf(q) !== -1;
+  });
+
+  if (!rows.length){
+    grid.innerHTML = "";
+    empty.hidden = false;
+    empty.textContent = state.items.length
+      ? "No resources match your search."
+      : "No resources have been published yet.";
+    return;
+  }
+  empty.hidden = true;
+  grid.innerHTML = rows.map(renderCard).join("");
+}
+
+function renderCard(it){
+  const thumb = thumbFor(it);
+  let media;
+  if (it.type === "photo" && thumb){
+    media = '<img src="' + esc(thumb) + '" alt="' + esc(it.title) + '" loading="lazy">';
+  } else if (it.type === "video" && thumb){
+    media = '<img src="' + esc(thumb) + '" alt="" loading="lazy">' +
+            '<span class="g-play" aria-hidden="true">▶</span>';
+  } else {
+    media = '<span class="g-icon" aria-hidden="true">' +
+      (it.type === "pdf" ? "📄" : it.type === "video" ? "🎬" : "🖼️") + "</span>";
+  }
+
+  const badge = it.type === "pdf" ? "PDF" : it.type === "video" ? "Video" : "Photo";
+
+  return '<button type="button" class="g-card" data-id="' + esc(it.id) + '">' +
+    '<div class="g-thumb">' + media +
+      '<span class="g-badge">' + badge + "</span>" +
+    "</div>" +
+    '<div class="g-body">' +
+      "<h3>" + esc(it.title) + "</h3>" +
+      (it.description ? "<p>" + esc(it.description) + "</p>" : "") +
+      '<span class="g-meta">' + esc(fmtDate(it.uploadedAt)) + "</span>" +
+    "</div>" +
+  "</button>";
+}
+
+/* ---------- lightbox ---------- */
+function openLightbox(item){
+  const dlg = $("#lightbox");
+  $("#lightbox-title").textContent = item.title || "Untitled";
+  const parts = [];
+  parts.push(item.type === "pdf" ? "PDF" : item.type === "video" ? "Video" : "Photo");
+  parts.push(item.sourceType);
+  if (item.tags) parts.push(item.tags);
+  $("#lightbox-meta").textContent = parts.join(" · ");
+
+  const media = $("#lightbox-media");
+  const embed = embedFor(item);
+  if (item.type === "photo" && embed){
+    media.innerHTML = '<img src="' + esc(embed) + '" alt="' + esc(item.title) + '">';
+  } else if (item.type === "video" && embed){
+    media.innerHTML = '<iframe src="' + esc(embed) + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
+  } else if (item.type === "pdf" && embed){
+    media.innerHTML = '<iframe src="' + esc(embed) + '" allowfullscreen></iframe>';
+  } else {
+    media.innerHTML = "";
+  }
+
+  $("#lightbox-desc").textContent = item.description || "";
+
+  const openLink = $("#lightbox-open");
+  if (item.sourceUrl){
+    openLink.href = item.sourceUrl;
+    openLink.hidden = false;
+  } else {
+    openLink.hidden = true;
+  }
+
+  if (typeof dlg.showModal === "function") dlg.showModal();
+  else dlg.setAttribute("open", "open");
+}
+
+/* ============================================================================
+ *  ADMIN — LOGIN
+ * ========================================================================== */
+function showAdminLogin(){
+  $("#admin-login-panel").hidden = false;
+  $("#admin-dashboard").hidden = true;
+  $("#nav-signout").hidden = !state.token;
+}
+
+function showAdminDashboard(){
+  $("#admin-login-panel").hidden = true;
+  $("#admin-dashboard").hidden = false;
+  $("#nav-signout").hidden = false;
+}
+
+$("#form-admin-login").addEventListener("submit", async function (e){
+  e.preventDefault();
+  const status = $("#admin-status");
+  const submit = $("#admin-login-submit");
+  setStatus(status, "", null);
+  $$(".field-error", this).forEach(p => { p.hidden = true; p.textContent = ""; });
+  $$("[aria-invalid]", this).forEach(el => el.removeAttribute("aria-invalid"));
+
+  const email = $("#admin-email").value.trim().toLowerCase();
+  const password = $("#admin-password").value;
+  if (!email || !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email) || !password){
+    setStatus(status, "Enter your email and password.", "error");
+    return;
+  }
+
+  submit.disabled = true; submit.textContent = "Signing in…";
+  try {
+    const data = unwrap(await api("adminLogin", { email, password }));
+    state.token = data.token;
+    localStorage.setItem("gallery_token", data.token);
+    $("#form-admin-login").reset();
+    showAdminDashboard();
+    await loadAdminResources();
+  } catch (err){
+    setStatus(status, err.message, "error");
+  } finally {
+    submit.disabled = false; submit.textContent = "Sign in";
+  }
+});
+
+function signOut(){
+  state.token = "";
+  localStorage.removeItem("gallery_token");
+  $("#nav-signout").hidden = true;
+  showAdminLogin();
+  showView("gallery");
+}
+
+/* ============================================================================
+ *  ADMIN — RESOURCE TABLE
+ * ========================================================================== */
+async function loadAdminResources(){
+  const tbody = $("#resources-body");
+  const status = $("#admin-dash-status");
+  setStatus(status, "Loading…", "info");
+
+  try {
+    const data = unwrap(await api("adminListResources", { token: state.token }));
+    renderAdminTable(data.resources || []);
+    setStatus(status, "", null);
+  } catch (err){
+    if (/session|sign in/i.test(err.message)){
+      signOut();
+      setStatus($("#admin-status"), "Session expired. Please sign in again.", "error");
+      return;
+    }
+    setStatus(status, err.message, "error");
+  }
+}
+
+function renderAdminTable(rows){
+  const tbody = $("#resources-body");
+  if (!rows.length){
+    tbody.innerHTML = '<tr><td class="cell-empty" colspan="6">No resources yet. Add one above.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    const typeBadge = '<span class="badge badge-' + esc(r.type) + '">' + esc(r.type) + "</span>";
+    const visBadge = r.visible
+      ? '<span class="badge badge-visible">Visible</span>'
+      : '<span class="badge badge-hidden">Hidden</span>';
+    return "<tr>" +
+      "<td>" + esc(r.title) + "</td>" +
+      "<td>" + typeBadge + "</td>" +
+      "<td class='mono'>" + esc(r.sourceType) + "</td>" +
+      "<td>" + visBadge + "</td>" +
+      "<td>" + esc(r.order) + "</td>" +
+      "<td style='white-space:nowrap'>" +
+        '<button class="btn btn-outline btn-sm" data-action="edit" data-id="' + esc(r.id) + '">Edit</button> ' +
+        '<button class="btn btn-outline btn-sm" data-action="toggle" data-id="' + esc(r.id) + '">' +
+          (r.visible ? "Hide" : "Show") + "</button> " +
+        '<button class="btn btn-danger btn-sm" data-action="delete" data-id="' + esc(r.id) + '">Delete</button>' +
+      "</td>" +
+    "</tr>";
+  }).join("");
+}
+
+/* delegate clicks in the admin table */
+$("#resources-body").addEventListener("click", async function (e){
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const action = btn.getAttribute("data-action");
+  const id = btn.getAttribute("data-id");
+  const status = $("#admin-dash-status");
+
+  if (action === "edit"){
+    const r = state.items.find(x => String(x.id) === String(id));
+    // Fall back to a full fetch if the public cache doesn't have it (e.g. hidden rows)
+    let row = r;
+    if (!row){
+      try {
+        const data = unwrap(await api("adminListResources", { token: state.token }));
+        row = (data.resources || []).find(x => String(x.id) === String(id));
+      } catch {/* ignore */}
+    }
+    if (row) openEdit(row);
+    return;
+  }
+
+  if (action === "delete"){
+    if (!confirm("Delete this resource permanently?")) return;
+    btn.disabled = true;
+    try {
+      const data = unwrap(await api("adminDeleteResource", { token: state.token, id }));
+      setStatus(status, data.message, "ok");
+      await loadAdminResources();
+      await loadGallery();
+    } catch (err){ setStatus(status, err.message, "error"); }
+    finally { btn.disabled = false; }
+    return;
+  }
+
+  if (action === "toggle"){
+    btn.disabled = true;
+    try {
+      const data = unwrap(await api("adminToggleVisible", { token: state.token, id }));
+      setStatus(status, data.message, "ok");
+      await loadAdminResources();
+      await loadGallery();
+    } catch (err){ setStatus(status, err.message, "error"); }
+    finally { btn.disabled = false; }
+  }
+});
+
+/* ============================================================================
+ *  ADMIN — ADD RESOURCE
+ * ========================================================================== */
+const SOURCE_HINTS = {
+  drive:   "Paste a Google Drive share link (Anyone with the link can view).",
+  youtube: "Paste the YouTube video URL.",
+  vimeo:   "Paste the Vimeo video URL.",
+  direct:  "Paste a direct https:// URL to the file or image."
+};
+$("#add-sourceType").addEventListener("change", function (){
+  $("#add-source-hint").textContent = SOURCE_HINTS[this.value] || "Paste the resource URL.";
+});
+
+$("#form-add-resource").addEventListener("submit", async function (e){
+  e.preventDefault();
+  const status = $("#admin-dash-status");
+  const submit = $("#add-submit");
+  setStatus(status, "", null);
+  $$(".field-error", this).forEach(p => { p.hidden = true; p.textContent = ""; });
+  $$("[aria-invalid]", this).forEach(el => el.removeAttribute("aria-invalid"));
+
+  const payload = {
+    token: state.token,
+    title: $("#add-title").value.trim(),
+    type: $("#add-type").value,
+    sourceType: $("#add-sourceType").value,
+    sourceUrl: $("#add-sourceUrl").value.trim(),
+    thumbnailUrl: $("#add-thumbnailUrl").value.trim(),
+    description: $("#add-description").value.trim(),
+    tags: $("#add-tags").value.trim(),
+    order: $("#add-order").value,
+    visible: $("#add-visible").checked
+  };
+
+  submit.disabled = true; submit.textContent = "Adding…";
+  try {
+    const data = unwrap(await api("adminAddResource", payload));
+    setStatus(status, data.message || "Resource added.", "ok");
+    this.reset();
+    $("#add-visible").checked = true;
+    await loadAdminResources();
+    await loadGallery();
+  } catch (err){
+    if (err.fieldErrors){
+      Object.keys(err.fieldErrors).forEach(k => {
+        const p = this.querySelector('[data-error-for="' + k + '"]');
+        if (p){ p.textContent = err.fieldErrors[k]; p.hidden = false; }
+      });
+    }
+    setStatus(status, err.message, "error");
+  } finally {
+    submit.disabled = false; submit.textContent = "Add resource";
+  }
+});
+
+/* ============================================================================
+ *  ADMIN — EDIT DIALOG
+ * ========================================================================== */
+function openEdit(row){
+  state.editingId = row.id;
+  $("#edit-title").value = row.title || "";
+  $("#edit-type").value = row.type || "pdf";
+  $("#edit-sourceType").value = row.sourceType || "drive";
+  $("#edit-sourceUrl").value = row.sourceUrl || "";
+  $("#edit-thumbnailUrl").value = row.thumbnailUrl || "";
+  $("#edit-description").value = row.description || "";
+  $("#edit-tags").value = row.tags || "";
+  $("#edit-order").value = row.order || 0;
+  $("#edit-visible").checked = !!row.visible;
+
+  $("#edit-status").hidden = true;
+  const dlg = $("#edit-dialog");
+  if (typeof dlg.showModal === "function") dlg.showModal();
+  else dlg.setAttribute("open", "open");
+}
+
+$("#edit-cancel").addEventListener("click", function (){
+  $("#edit-dialog").close();
+});
+
+$("#form-edit-resource").addEventListener("submit", async function (e){
+  e.preventDefault();
+  const status = $("#edit-status");
+  const submit = $("#edit-save");
+  setStatus(status, "", null);
+  $$(".field-error", this).forEach(p => { p.hidden = true; p.textContent = ""; });
+
+  const payload = {
+    token: state.token,
+    id: state.editingId,
+    title: $("#edit-title").value.trim(),
+    type: $("#edit-type").value,
+    sourceType: $("#edit-sourceType").value,
+    sourceUrl: $("#edit-sourceUrl").value.trim(),
+    thumbnailUrl: $("#edit-thumbnailUrl").value.trim(),
+    description: $("#edit-description").value.trim(),
+    tags: $("#edit-tags").value.trim(),
+    order: $("#edit-order").value,
+    visible: $("#edit-visible").checked
+  };
+
+  submit.disabled = true; submit.textContent = "Saving…";
+  try {
+    const data = unwrap(await api("adminUpdateResource", payload));
+    $("#edit-dialog").close();
+    setStatus($("#admin-dash-status"), data.message || "Resource updated.", "ok");
+    await loadAdminResources();
+    await loadGallery();
+  } catch (err){
+    if (err.fieldErrors){
+      Object.keys(err.fieldErrors).forEach(k => {
+        const p = this.querySelector('[data-error-for="' + k + '"]');
+        if (p){ p.textContent = err.fieldErrors[k]; p.hidden = false; }
+      });
+    }
+    setStatus(status, err.message, "error");
+  } finally {
+    submit.disabled = false; submit.textContent = "Save changes";
+  }
+});
+
+/* ============================================================================
+ *  WIRING
+ * ========================================================================== */
+// Filter tabs
+$$(".filter-tabs button").forEach(btn => {
+  btn.addEventListener("click", function (){
+    $$(".filter-tabs button").forEach(b => b.setAttribute("aria-selected", "false"));
+    this.setAttribute("aria-selected", "true");
+    state.filter = this.getAttribute("data-filter");
+    renderGallery();
+  });
+});
+
+// Search
+$("#gallery-search").addEventListener("input", function (){
+  state.query = this.value || "";
+  renderGallery();
+});
+
+// Card click → lightbox
+$("#gallery-grid").addEventListener("click", function (e){
+  const card = e.target.closest(".g-card");
+  if (!card) return;
+  const id = card.getAttribute("data-id");
+  const item = state.items.find(x => String(x.id) === String(id));
+  if (item) openLightbox(item);
+});
+
+// Lightbox close
+$("#lightbox-close").addEventListener("click", () => $("#lightbox").close());
+$("#lightbox").addEventListener("click", function (e){
+  if (e.target === this) this.close();
+});
+
+// Sign-out buttons
+$("#nav-signout").addEventListener("click", signOut);
+$("#admin-signout").addEventListener("click", signOut);
+
+// Refresh
+$("#admin-refresh").addEventListener("click", loadAdminResources);
+
+// Hash routing
+window.addEventListener("hashchange", routeFromHash);
+
+// Boot
+document.addEventListener("DOMContentLoaded", function (){
+  if (state.token){
+    $("#nav-signout").hidden = false;
+  }
+  routeFromHash();
+  // Warm up the gallery view even if the hash is admin
+  if (!state.items.length) loadGallery();
+});
+</script>
+</body>
+</html>
